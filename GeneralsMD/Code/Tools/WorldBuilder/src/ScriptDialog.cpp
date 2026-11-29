@@ -167,8 +167,6 @@ ScriptDialog::~ScriptDialog()
 {
 	EditParameter::setCurSidesList(nullptr);
 	m_staticThis=nullptr;
-	//MODDD
-	scriptTreeNodeUserDataStore.clear();
 }
 
 
