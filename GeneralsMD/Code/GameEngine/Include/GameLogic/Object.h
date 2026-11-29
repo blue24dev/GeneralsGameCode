@@ -188,14 +188,18 @@ class Object : public Thing, public Snapshot
 	MEMORY_POOL_GLUE_WITH_USERLOOKUP_CREATE(Object, "ObjectPool" )
 
 public:
-
-	//MODDD - new constructor
-	Object(const ThingTemplate *tt);
+	
 	/// Object constructor automatically attaches all objects to "TheGameLogic"
-	//MODDD - added param 'objectInitLockLocalTemp', swapped 'team' and 'objectStatusMask' order
-	Object(const ThingTemplate *thing, Team *team, const ObjectStatusMaskType &objectStatusMask, Bool objectInitLockLocalTemp);
+	//MODDD - constructor, simplest possible ('team', 'objectStatusMask' params removed).
+	Object(const ThingTemplate *tt);
+	//MODDD - new method to initialize when the least is known (ex: making objects while loading a saved game).
+	void postConstructorInitMinimal(const ThingTemplate *tt);
+	//MODDD - existing Object constructor replaced with 'initFull' method.
+	// Swapped 'team' and 'objectStatusMask' order, new param 'objectInitLockLocalTemp'.
+	void postConstructorInitFull(const ThingTemplate *tt, Team *team, const ObjectStatusMaskType &objectStatusMask, Bool objectInitLockLocalTemp);
 
 	//MODDD - all are new except 'initObject'
+protected:
 	void createBehaviorModules_PRE(const ThingTemplate* tt);
 	void createBehaviorModules(const ThingTemplate* tt);
 	void constructorOnActualTeamAssigned();
@@ -207,10 +211,11 @@ public:
 	void loadInit();
 	void initObject();
 	void constructorEnd();
-	void gamePostLoad();
-	void finishInGameInit();
 	Bool isInitLocked();
 	Bool isInitLockedHard();
+public:
+	void gamePostLoad();
+	void finishInGameInit();
 	Int getMoneySpentOnMe();
 	void setMoneySpentOnMe(Int moneySpentOnMe);
 	void onLocomotorChanged(const Locomotor* curLocomotor, const Locomotor* prevLocomotor);

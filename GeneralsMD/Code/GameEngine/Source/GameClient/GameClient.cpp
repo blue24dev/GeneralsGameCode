@@ -601,8 +601,9 @@ void GameClient::update()
 	}
 
 	//MODDD - bugfix for camera movement scripts freezing the game in multiplayer for some players
-	//const Bool freezeTime = TheGameEngine->isTimeFrozen() || TheGameEngine->isGameHalted();
-	const Bool freezeTime = TheGameEngine->isTimeFrozen();
+	// UPDATE - reverting my fix in case this is no longer needed (keeping this note around so this is easy to enable again)
+	const Bool freezeTime = TheGameEngine->isTimeFrozen() || TheGameEngine->isGameHalted();
+	//const Bool freezeTime = TheGameEngine->isTimeFrozen();
 
 	const Int localPlayerIndex = rts::getObservedOrLocalPlayer()->getPlayerIndex();
 

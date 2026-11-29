@@ -4579,6 +4579,8 @@ Object *GameLogic::friend_createObject( const ThingTemplate *thing )
 	Object *obj;
 
 	obj = newInstance(Object)( thing );
+	//MODDD - needed now
+	obj->postConstructorInitMinimal(thing);
 
 	return obj;
 }
@@ -4588,7 +4590,12 @@ Object *GameLogic::friend_createObject( const ThingTemplate *thing, Team *team, 
 {
 	Object *obj;
 
-	obj = newInstance(Object)( thing, team, statusBits, objectInitLockLocalTemp );
+	//MODDD - use the simpler constructor, follow-up to include the other params to make this similar to the original route
+	//obj = newInstance(Object)( thing, team, statusBits, objectInitLockLocalTemp );
+	// ---
+	obj = newInstance(Object)( thing );
+	obj->postConstructorInitFull(thing, team, statusBits, objectInitLockLocalTemp);
+	// ---
 
 	return obj;
 }

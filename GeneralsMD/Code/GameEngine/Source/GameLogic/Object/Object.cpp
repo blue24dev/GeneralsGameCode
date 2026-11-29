@@ -267,10 +267,9 @@ AsciiString DebugDescribeObject(const Object *obj)
 	return ret;
 }
 
-//MODDD - new simple constructor that only needs a template. Expectation is that 'Object::Xfer' is called by
-// the caller afterwards, followed by 'constructorEnd' after other info is known.
-// This allows logic that depends on the template and nothing else to run first, instead of running team-
-// related script for the neutral player's team once regardless of whether the object actually belongs to that.
+//MODDD - constructor, simplest possible ('team', 'objectStatusMask' params removed).
+// This allows 'Object::Xfer' to create an object without a team/owning-player in mind so this can be left to
+// 'loadInit' -> 'constructorEnd' after the team & other info is loaded/available.
 Object::Object( const ThingTemplate *tt ) :
   Thing(tt),
 	// IMPORTANT - keep the initializer list in-sync with changes to that of the constructor below
@@ -329,76 +328,23 @@ Object::Object( const ThingTemplate *tt ) :
 	m_visionSpiedMask (PLAYERMASK_NONE),
 	m_numTriggerAreasActive(0)
 {
+}
+
+//MODDD - new method to initialize when the least is known (ex: making objects while loading a saved game).
+void Object::postConstructorInitMinimal(const ThingTemplate *tt)
+{
 	initConstructor(tt);
 }
 
 //-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
-//MODDD - original object constructor.
-// Added param 'objectInitLockLocalTemp', swapped 'team' and 'objectStatusMask' order
-Object::Object(const ThingTemplate* tt, Team* team, const ObjectStatusMaskType& objectStatusMask, Bool objectInitLockLocalTemp) :
-	//MODDD - chaining this to the simpler constructor above should work, also moving all the 0-initted stuff
-	// to there
-	//Object(tt)
-	// UPDATE - chaining constructors (calling ones of the same class) won't work for VC6 builds (older C++ standard).
-	// Great! Thanks microsoft from 199x!!! Whole initializer list has to be copied between any Object constructors.
-	// Judging from the rest of the codebase, the original devs had to bite this bullet too, at least.
-	Thing(tt),
-	// IMPORTANT - keep the initializer list in-sync with changes to that of the constructor above
-	m_indicatorColor(0),
-	m_ai(nullptr),
-	m_physics(nullptr),
-	m_geometryInfo(tt->getTemplateGeometryInfo()),
-	m_containedBy(nullptr),
-	m_xferContainedByID(INVALID_ID),
-	m_containedByFrame(0),
-	m_behaviors(nullptr),
-	m_body(nullptr),
-	m_contain(nullptr),
-	m_stealth(nullptr),
-
-	//MODDD
-	m_stealthDetector(nullptr),
-	m_lockWeaponCreate(nullptr),
-	m_rebuildHoleBehavior(nullptr),
-	m_veterancyCrateCollide(nullptr),
-	m_moneyCrateCollide(nullptr),
-	m_slavedUpdate(nullptr),
-	m_spawnBehavior(nullptr),
-	m_projectileUpdate(nullptr),
-
-	m_partitionData(nullptr),
-	m_radarData(nullptr),
-	m_drawable(nullptr),
-	m_next(nullptr),
-	m_prev(nullptr),
-	m_team(nullptr),
-	m_experienceTracker(nullptr),
-	m_firingTracker(nullptr),
-	m_repulsorHelper(nullptr),
-	m_statusDamageHelper(nullptr),
-	m_tempWeaponBonusHelper(nullptr),
-	m_subdualDamageHelper(nullptr),
-	m_smcHelper(nullptr),
-	m_wsHelper(nullptr),
-	m_defectionHelper(nullptr),
-	m_partitionLastLook(nullptr),
-#if PARTITIONMANAGER_ADVANCED_SHROUD_MECHANICS
-	m_partitionLastLookJammable(nullptr),
-#endif
-	m_partitionRevealAllLastLook(nullptr),
-	m_partitionLastShroud(nullptr),
-	m_partitionLastThreat(nullptr),
-	m_partitionLastValue(nullptr),
-	m_smcUntil(NEVER),
-	m_privateStatus(0),
-	m_formationID(NO_FORMATION_ID),
-	m_isReceivingDifficultyBonus(FALSE),
-	m_singleUseCommandUsed(FALSE),
-	m_scriptStatus(0),
-	m_enteredOrExitedFrame(0),
-	m_visionSpiedMask (PLAYERMASK_NONE),
-	m_numTriggerAreasActive(0)
+//MODDD - existing Object constructor replaced with 'initFull' method.
+// Swapped 'team' and 'objectStatusMask' order, new param 'objectInitLockLocalTemp'.
+// Added param 'objectInitLockLocalTemp', swapped 'team' and 'objectStatusMask' order.
+// Note that chaining constructors (calling ones of the same class) won't work for VC6 builds (older C++ standard).
+// Leaving this as a 2nd constructor would mean copying the large initializer list seen above, which is tedious for
+// maintenance. Judging from the rest of the codebase, the original devs had to bite this bullet too, at least.
+void Object::postConstructorInitFull(const ThingTemplate* tt, Team* team, const ObjectStatusMaskType& objectStatusMask, Bool objectInitLockLocalTemp)
 {
 	// sanity
 	if( TheGameLogic == nullptr || tt == nullptr )
@@ -409,7 +355,7 @@ Object::Object(const ThingTemplate* tt, Team* team, const ObjectStatusMaskType& 
 
 	}
 
-	//MODDD - since chaining constructors isn't possible for VC6 builds, have to call this
+	//MODDD - chaining constructors isn't used, so this has to be called here too
 	initConstructor(tt);
 
 	this->objectInitLockLocal = TRUE;
@@ -1076,6 +1022,16 @@ void Object::constructorEnd()
 	this->initObject();
 }
 
+//MODDD - all new
+Bool Object::isInitLocked()
+{
+	return g_objectInitLock || this->objectInitLockLocal;
+}
+Bool Object::isInitLockedHard()
+{
+	return g_objectInitLock;
+}
+
 //MODDD - to be called after all objects are finished being added to the map per object, not after individual
 // object init unless this is in-game.
 void Object::gamePostLoad()
@@ -1124,15 +1080,6 @@ void Object::finishInGameInit()
 	gamePostLoad();
 }
 
-//MODDD - all new
-Bool Object::isInitLocked()
-{
-	return g_objectInitLock || this->objectInitLockLocal;
-}
-Bool Object::isInitLockedHard()
-{
-	return g_objectInitLock;
-}
 Int Object::getMoneySpentOnMe()
 {
 	return m_moneySpentOnMe;
