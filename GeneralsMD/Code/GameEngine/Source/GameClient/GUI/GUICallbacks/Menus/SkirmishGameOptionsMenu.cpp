@@ -287,7 +287,7 @@ AsciiString SkirmishPreferences::getPreferredMap()
 		return ret;
 	}
 
-	ret = QuotedPrintableToAsciiString(it->second);
+	ret = FileSystem::normalizePathSeparators(QuotedPrintableToAsciiString(it->second));
 	ret.trim();
 	//MODDD - changing 'isValidMap's 2nd param to 'FALSE', with the intent of allowing 1-slot (single player) maps
 	if (ret.isEmpty() || !isValidMap(ret, FALSE))
