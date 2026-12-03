@@ -989,14 +989,8 @@ static ParkingPlaceBehaviorInterface* getPP(ObjectID id)
 	if (airfield == nullptr || airfield->isEffectivelyDead() || !airfield->isKindOf(KINDOF_FS_AIRFIELD))
 		return nullptr;
 
-	ParkingPlaceBehaviorInterface* pp = nullptr;
-	for (BehaviorModule** i = airfield->getBehaviorModules(); *i; ++i)
-	{
-		if ((pp = (*i)->getParkingPlaceBehaviorInterface()) != nullptr)
-			break;
-	}
-
-	return pp;
+	//MODDD - condensed 'getParkingPlaceBehavior' lookup
+	return airfield->getParkingPlaceBehavior();
 }
 
 //-------------------------------------------------------------------------------------------------

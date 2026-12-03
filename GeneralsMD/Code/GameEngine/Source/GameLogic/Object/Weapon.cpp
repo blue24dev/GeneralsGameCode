@@ -758,12 +758,10 @@ Bool WeaponTemplate::shouldProjectileCollideWith(
 		//	-- this does NOT verify that the plane is actually parked at the airfield; it might be elsewhere
 		//			(but if it is, it's highly unlikely that this sort of collision could occur)
 		//
-		for (BehaviorModule** i = thingWeCollidedWith->getBehaviorModules(); *i; ++i)
-		{
-			ParkingPlaceBehaviorInterface* pp = (*i)->getParkingPlaceBehaviorInterface();
-			if (pp != nullptr && pp->hasReservedSpace(intendedVictimID))
-				return false;
-		}
+		//MODDD - condensed 'getParkingPlaceBehavior' lookup
+		ParkingPlaceBehaviorInterface* pp = thingWeCollidedWith->getParkingPlaceBehavior();
+		if (pp != nullptr && pp->hasReservedSpace(intendedVictimID))
+			return false;
 	}
 
 	// if something has a Sneaky Target offset, it is momentarily immune to being hit...

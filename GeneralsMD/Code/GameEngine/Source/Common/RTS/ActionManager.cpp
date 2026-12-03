@@ -763,11 +763,11 @@ Bool ActionManager::canEnterObject( const Object *obj, const Object *objectToEnt
 			//Kris -- added code to prevent aircraft from landing in any airstrips other than their own!
 
 			/// @todo srj -- this is horrible, but expedient.
-			for (BehaviorModule** i = objectToEnter->getBehaviorModules(); *i; ++i)
+			
+			//MODDD - condensed 'getParkingPlaceBehavior' lookup
+			ParkingPlaceBehaviorInterface* pp = objectToEnter->getParkingPlaceBehavior();
+			if (pp != nullptr)
 			{
-				ParkingPlaceBehaviorInterface* pp = (*i)->getParkingPlaceBehaviorInterface();
-				if (pp == nullptr)
-					continue;
 
 				//MODDD - check if being 'my' air field is ok
 				// UPDATE - disabled, the shortcut above makes this redundant
@@ -779,6 +779,11 @@ Bool ActionManager::canEnterObject( const Object *obj, const Object *objectToEnt
 					return canPickMyAirField;
 				}
 				*/
+
+				//MODDD - if this has a parking space for me, of course allow landing to look appealing even if it's already full
+				// ("I" am part of why it's full!).
+				if (pp->hasReservedSpace(obj->getID()))
+					return TRUE;
 
 				if (pp->shouldReserveDoorWhenQueued(obj->getTemplate()) && pp->hasAvailableSpaceFor(obj->getTemplate()))
 					return TRUE;

@@ -1440,7 +1440,8 @@ Object* GenericObjectCreationNugget::reallyCreate(const Coord3D *pos, const Matr
 		const ThingTemplate* containerTmpl = TheThingFactory->findTemplate(m_putInContainer);
 		if (containerTmpl)
 		{
-			container = TheThingFactory->newObject( containerTmpl, debrisOwner );
+			//MODDD - 'newObject' -> 'newObject_partialInit'
+			container = TheThingFactory->newObject_partialInit( containerTmpl, debrisOwner );
 			if( !container )
 			{
 				DEBUG_CRASH( ("OCL::reallyCreate() failed to create container %s.", m_putInContainer.str() ) );
@@ -1448,6 +1449,14 @@ Object* GenericObjectCreationNugget::reallyCreate(const Coord3D *pos, const Matr
 			}
 			firstObject = container;
 			container->setProducer(sourceObj);
+
+			//MODDD - moved from below
+			// ------------
+			if (container)
+				doStuffToObj( container, AsciiString::TheEmptyString, pos, mtx, orientation, sourceObj, lifetimeFrames );
+			// ------------
+			//MODDD - new
+			container->finishInGameInit();
 		}
 	}
 
@@ -1470,9 +1479,10 @@ Object* GenericObjectCreationNugget::reallyCreate(const Coord3D *pos, const Matr
 		DEBUG_ASSERTCRASH(tmpl, ("Object %s not found",m_names[pick].str()));
 		if (!tmpl)
 			continue;
+		
+		//MODDD - 'newObject' -> 'newObject_partialInit'
+		Object *debris = TheThingFactory->newObject_partialInit( tmpl, debrisOwner );
 
-		//MODDD - TODO - for debris and container, rip out deeper logic to deside pos/angle and be able to send it to 'newObject'
-		Object *debris = TheThingFactory->newObject( tmpl, debrisOwner );
 		if( !debris )
 		{
 			DEBUG_CRASH( ("OCL::reallyCreate() failed to create debris %s.", tmpl->getName().str() ) );
@@ -1503,8 +1513,12 @@ Object* GenericObjectCreationNugget::reallyCreate(const Coord3D *pos, const Matr
 				debris->setLayer(layer);
 		}
 
-		if (container != nullptr && container->getContain() != nullptr && container->getContain()->isValidContainerFor(debris, true))
-			container->getContain()->addToContain(debris);
+		//MODDD - moving 'debris'(intended object)/container packing to later after position/etc. is known from the
+		// 'doSTuffToObj' -> 'applyDisposition' call.
+		// ------------
+		//if (container != nullptr && container->getContain() != nullptr && container->getContain()->isValidContainerFor(debris, true))
+		//	container->getContain()->addToContain(debris);
+		// ------------
 
 		// if we want the objects being created to appear in a spread formation
 		// PLEASE NOTE --> if/when the object placement logic is modified so that
@@ -1539,6 +1553,19 @@ Object* GenericObjectCreationNugget::reallyCreate(const Coord3D *pos, const Matr
 			doStuffToObj( debris, m_names[pick], pos, mtx, orientation, sourceObj, lifetimeFrames );
 		}
 
+		//MODDD - new
+		// ------------
+		debris->finishInGameInit();
+		// in case a building was spawned (count as starting at 100% construction -> insta-complete)
+		rts_extra::call_objectOnBuildComplete(debris);
+		// ------------
+
+		//MODDD - moved from above
+		// ------------
+		if (container != nullptr && container->getContain() != nullptr && container->getContain()->isValidContainerFor(debris, true))
+			container->getContain()->addToContain(debris);
+		// ------------
+
 		if (m_fadeIn)
 		{
 			AudioEventRTS fadeAudioEvent(m_fadeSoundName);
@@ -1570,8 +1597,12 @@ Object* GenericObjectCreationNugget::reallyCreate(const Coord3D *pos, const Matr
 	}
 #endif
 
-	if (container)
-		doStuffToObj( container, AsciiString::TheEmptyString, pos, mtx, orientation, sourceObj, lifetimeFrames );
+	//MODDD - moved much further above, not sure why this was moved to after every single object to be contained has spawned
+	// and had position/etc. determined, even as-is
+	// ------------
+	//if (container)
+	//	doStuffToObj( container, AsciiString::TheEmptyString, pos, mtx, orientation, sourceObj, lifetimeFrames );
+	// ------------
 
 	return firstObject;
 }

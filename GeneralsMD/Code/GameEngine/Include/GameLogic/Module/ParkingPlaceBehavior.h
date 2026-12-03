@@ -117,6 +117,8 @@ public:
 	virtual void exitObjectViaDoor( Object *newObj, ExitDoorType exitDoor ) override;
 	virtual void unreserveDoorForExit( ExitDoorType exitDoor ) override;
 	virtual void exitObjectByBudding( Object *newObj, Object *budHost ) override { return; }
+	//MODDD
+	virtual ExitDoorType findDoorReservedForExit() override;
 
 	virtual Bool getExitPosition( Coord3D& rallyPoint ) const override;
 	virtual Bool getNaturalRallyPoint( Coord3D& rallyPoint, Bool offset = TRUE ) const override;

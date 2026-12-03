@@ -109,6 +109,7 @@ class LockWeaponCreate;
 class RebuildHoleBehaviorInterface;
 class VeterancyCrateCollide;
 class MoneyCrateCollide;
+class ParkingPlaceBehaviorInterface;
 
 class SlavedUpdateInterface;
 
@@ -204,7 +205,6 @@ protected:
 	void createBehaviorModules(const ThingTemplate* tt);
 	void constructorOnActualTeamAssigned();
 	void setStartVeterancy();
-	void callModuleOnObjectCreated();
 	void runCreateModules();
 	void initHookup();
 	void initConstructor(const ThingTemplate* tt);
@@ -214,6 +214,8 @@ protected:
 	Bool isInitLocked();
 	Bool isInitLockedHard();
 public:
+	void callModuleOnObjectCreated();
+	void callModuleOnObjectBuildComplete();
 	void gamePostLoad();
 	void finishInGameInit();
 	Int getMoneySpentOnMe();
@@ -369,6 +371,7 @@ public:
 	RebuildHoleBehaviorInterface*          getRebuildHoleBehavior() const { return m_rebuildHoleBehavior; }
 	VeterancyCrateCollide*					getVeterancyCrateCollide() const { return m_veterancyCrateCollide; }
 	MoneyCrateCollide*							getMoneyCrateCollide() const { return m_moneyCrateCollide; }
+	ParkingPlaceBehaviorInterface*	getParkingPlaceBehavior() const { return m_parkingPlaceBehavior; }
 
 	SlavedUpdateInterface*          getSlavedUpdate() const { return m_slavedUpdate; }
 
@@ -929,6 +932,7 @@ private:
 	RebuildHoleBehaviorInterface* m_rebuildHoleBehavior;
 	VeterancyCrateCollide*				m_veterancyCrateCollide;
 	MoneyCrateCollide*						m_moneyCrateCollide;
+	ParkingPlaceBehaviorInterface* m_parkingPlaceBehavior;
 
 	SlavedUpdateInterface*        m_slavedUpdate;
 

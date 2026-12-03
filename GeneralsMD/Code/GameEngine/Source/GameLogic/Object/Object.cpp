@@ -291,6 +291,7 @@ Object::Object( const ThingTemplate *tt ) :
 	m_rebuildHoleBehavior(nullptr),
 	m_veterancyCrateCollide(nullptr),
 	m_moneyCrateCollide(nullptr),
+	m_parkingPlaceBehavior(nullptr),
 	m_slavedUpdate(nullptr),
 	m_spawnBehavior(nullptr),
 	m_projectileUpdate(nullptr),
@@ -605,6 +606,13 @@ void Object::createBehaviorModules(const ThingTemplate* tt)
 			m_moneyCrateCollide = moneyCrateCollide;
 		}
 
+		ParkingPlaceBehaviorInterface* parkingPlaceBehavior = newMod->getParkingPlaceBehaviorInterface();
+		if ( parkingPlaceBehavior )
+		{
+			DEBUG_ASSERTCRASH( m_parkingPlaceBehavior == nullptr, ("Duplicate ParkingPlaceBehavior!") );
+			m_parkingPlaceBehavior = parkingPlaceBehavior;
+		}
+
 		//MODDD - how on earth was this not cached, even the devs commented that searching for this was expensive
 		SlavedUpdateInterface* slavedUpdate = newMod->getSlavedUpdateInterface();
 		if ( slavedUpdate )
@@ -717,18 +725,6 @@ void Object::setStartVeterancy()
 	const Player* controller = getControllingPlayer();
 	m_experienceTracker->setVeterancyLevel( controller->getProductionVeterancyLevel( getTemplate()->getName() ), FALSE );
 
-}
-
-//MODDD
-void Object::callModuleOnObjectCreated()
-{
-	//MODDD - important to call this at the right time.
-	// For AIUpdate, does 'm_stateMachine = makeStateMachine();'. Missing that in time can cause problems, most
-	// places don't check that for being null.
-	for (BehaviorModule** b = m_behaviors; *b; ++b)
-	{
-		(*b)->onObjectCreated();
-	}
 }
 
 //MODDD
@@ -1030,6 +1026,30 @@ Bool Object::isInitLocked()
 Bool Object::isInitLockedHard()
 {
 	return g_objectInitLock;
+}
+
+//MODDD
+void Object::callModuleOnObjectCreated()
+{
+	//MODDD - important to call this at the right time.
+	// For AIUpdate, does 'm_stateMachine = makeStateMachine();'. Missing that in time can cause problems, most
+	// places don't check that for being null.
+	for (BehaviorModule** b = m_behaviors; *b; ++b)
+	{
+		(*b)->onObjectCreated();
+	}
+}
+
+//MODDD
+void Object::callModuleOnObjectBuildComplete()
+{
+	//MODDD - important to call this at the right time.
+	// For AIUpdate, does 'm_stateMachine = makeStateMachine();'. Missing that in time can cause problems, most
+	// places don't check that for being null.
+	for (BehaviorModule** b = m_behaviors; *b; ++b)
+	{
+		(*b)->onObjectBuildComplete();
+	}
 }
 
 //MODDD - to be called after all objects are finished being added to the map per object, not after individual
@@ -8280,14 +8300,11 @@ void Object::defect( Team* newTeam, UnsignedInt detectionTime )
 	}
 
 	// if it has parking places, defect anything parked there.
-	for (BehaviorModule** i = getBehaviorModules(); *i; ++i)
+	//MODDD - condensed 'getParkingPlaceBehavior' lookup
+	ParkingPlaceBehaviorInterface* pp = getParkingPlaceBehavior();
+	if (pp)
 	{
-		ParkingPlaceBehaviorInterface* pp = (*i)->getParkingPlaceBehaviorInterface();
-		if (pp)
-		{
-			pp->defectAllParkedUnits(newTeam, detectionTime);
-			break;
-		}
+		pp->defectAllParkedUnits(newTeam, detectionTime);
 	}
 
 	// defect any mines that are owned by this structure, right now.
@@ -8455,13 +8472,11 @@ Real Object::getCarrierDeckHeight() const
 	if( producer )
 	{
 		// Find a parking place behavior.
-		for( BehaviorModule** i = producer->getBehaviorModules(); *i; ++i )
+		//MODDD - condensed 'getParkingPlaceBehavior' lookup
+		ParkingPlaceBehaviorInterface* pp = producer->getParkingPlaceBehavior();
+		if( pp )
 		{
-			ParkingPlaceBehaviorInterface* pp = (*i)->getParkingPlaceBehaviorInterface();
-			if( pp )
-			{
-				return pp->getLandingDeckHeightOffset();
-			}
+			return pp->getLandingDeckHeightOffset();
 		}
 	}
 	return 0.0f;

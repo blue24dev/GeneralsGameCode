@@ -814,6 +814,13 @@ void SpecialPowerModule::aboutToDoSpecialPower( const Coord3D *location )
 // special power or not, or even superweapon technically.
 void SpecialPowerModule::checkAddPublicTimerDisplay()
 {
+	//MODDD - if this special power is only for scripts, don't show a public timer.
+	// This is needed since broadening when this method is called as well as allowing non-structures to have public timers.
+	// Ex: 'AmericaJetCargoPlane' with special power 'SuperweaponCarpetBomb' would show for retail generals ZH without this check.
+	if (isScriptOnly())
+	{
+		return;
+	}
 
 	// Now, if we find that we have just come into being,
 	// but there is already a science granted for our shared superweapon,

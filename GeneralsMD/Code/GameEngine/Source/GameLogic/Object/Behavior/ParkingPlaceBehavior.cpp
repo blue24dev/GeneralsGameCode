@@ -187,7 +187,7 @@ void ParkingPlaceBehavior::purgeDead()
 		Bool anythingPurged = false;
 		for (std::list<HealingInfo>::iterator it = m_healing.begin(); it != m_healing.end(); /*++it*/)
 		{
-			//MODDD - No iterator increment for 'm_gettingHealedID' of INVALID_ID
+			//MODDD - missing iterator increment for 'm_gettingHealedID' of INVALID_ID - fixed
 			if (it->m_gettingHealedID != INVALID_ID)
 			{
 				Object* objToHeal = TheGameLogic->findObjectByID(it->m_gettingHealedID);
@@ -281,6 +281,21 @@ ParkingPlaceBehavior::ParkingPlaceInfo* ParkingPlaceBehavior::findEmptyPPI()
 	}
 
 	return nullptr;
+}
+
+//MODDD
+ExitDoorType ParkingPlaceBehavior::findDoorReservedForExit()
+{
+	if (!m_gotInfo)
+		return DOOR_NONE_AVAILABLE;
+
+	for (std::vector<ParkingPlaceInfo>::iterator it = m_spaces.begin(); it != m_spaces.end(); ++it)
+	{
+		if (it->m_objectInSpace == INVALID_ID && it->m_reservedForExit == true)
+			return it->m_door;
+	}
+
+	return DOOR_NONE_AVAILABLE;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -744,7 +759,7 @@ UpdateSleepTime ParkingPlaceBehavior::update()
 		const ParkingPlaceBehaviorModuleData* d = getParkingPlaceBehaviorModuleData();
 		for (std::list<HealingInfo>::iterator it = m_healing.begin(); it != m_healing.end(); /*++it*/)
 		{
-			//MODDD - No iterator increment for 'm_gettingHealedID' of INVALID_ID
+			//MODDD - missing iterator increment for 'm_gettingHealedID' of INVALID_ID - fixed
 			if (it->m_gettingHealedID != INVALID_ID)
 			{
 				Object* objToHeal = TheGameLogic->findObjectByID(it->m_gettingHealedID);
@@ -786,10 +801,13 @@ ExitDoorType ParkingPlaceBehavior::reserveDoorForExit( const ThingTemplate* objT
 	purgeDead();
 
 	//MODDD - SpawnBehavior calls this with 'objType = nullptr' - handle accordingly
+	// UPDATE - nevermind, this is no longer possible (SpawnTemplate provides an accurate 'objType' like other places do).
+	/*
 	if (objType == nullptr)
 	{
 		return DOOR_NONE_NEEDED;
 	}
+	*/
 
 	//MODDD
 	//if (objType->isKindOf(KINDOF_PRODUCED_AT_HELIPAD))

@@ -91,6 +91,9 @@ void call_objectOnBuildComplete(Object* obj, Bool checkForSpecialPowerModuleCrea
 {
 	BehaviorModule** m;
 
+	//MODDD - through all behaviors for the new event
+	obj->callModuleOnObjectBuildComplete();
+
 	// This for-loop is as-is behavior
 	for (m = obj->getBehaviorModules(); *m; ++m)
 	{
