@@ -52,6 +52,7 @@
 #include "GameLogic/Module/InstantDeathBehavior.h"
 #include "GameLogic/Module/CreateObjectDie.h"
 #include "GameLogic/Module/MinefieldBehavior.h"
+#include "../../GameEngineDevice/Include/W3DDevice/GameClient/Module/W3DModelDraw.h"
 
 #include "GameLogic/Module/ContainModule.h"
 #include "GameLogic/Module/TransportContain.h"
@@ -1087,6 +1088,269 @@ void automaticChangesPostINIParsing_things()
 	}
 }
 
+void checkForMissingWeaponSlotModelStateFix_checkFieldString
+(
+	AsciiString* fieldPtr,
+	Bool primaryWeaponPossible,
+	Bool secondaryWeaponPossible,
+	Bool tertiaryWeaponPossible
+);
+void checkForMissingWeaponSlotModelStateFix_flagsTarget(
+	ModelConditionFlags& flagsTarget,
+	const ModelConditionFlags& flagsFound,
+	Bool primaryWeaponPossible,
+	Bool secondaryWeaponPossible,
+	Bool tertiaryWeaponPossible,
+	ModelConditionFlagType flagCheck1,
+	ModelConditionFlagType flagCheck2,
+	ModelConditionFlagType flagCheck3
+);
+void checkForMissingWeaponSlotModelStateFix_checkAddCond(
+	ModelConditionInfo& modelState,
+	const ModelConditionFlags& itemMCF,
+	const ModelConditionFlags& flagsTarget,
+	ModelConditionFlagType flagAdd,
+	ModelConditionFlagType flagCheck1,
+	ModelConditionFlagType flagCheck2
+);
+
+// Safety feature: if any model states involve any of conditions FIRING_A/B/C, enforce a constraint that all
+// FIRING_A/B/C are covered by some model state when it's possible to be a weapon for that slot
+// (PRIMARY/SECONDARY/etc.).
+// Ex: if I copy a weapon for PRIMARY so there is another for SECONDARY, and there is a model state with condition
+// FIRING_A, that model state should be updated to cover FIRING_B if no model state already does.	
+void checkForMissingWeaponSlotModelStateFix(const ThingTemplate* _this, W3DModelDrawModuleData* data, const ModelConditionFlags& flagsSlotSpecific)
+{
+	ModelConditionFlags flagsFound;
+	ModelConditionFlags flagsTarget;
+	Bool primaryWeaponPossible = false;
+	Bool secondaryWeaponPossible = false;
+	Bool tertiaryWeaponPossible = false;
+
+	WeaponTemplateSetVector::const_iterator itWTS;
+	for (itWTS = _this->getWeaponTemplateSets().begin(); itWTS != _this->getWeaponTemplateSets().end(); ++itWTS)
+	{
+		if (itWTS->getNth(PRIMARY_WEAPON) != nullptr)
+		{
+			primaryWeaponPossible = true;
+		}
+		if (itWTS->getNth(SECONDARY_WEAPON) != nullptr)
+		{
+			secondaryWeaponPossible = true;
+		}
+		if (itWTS->getNth(TERTIARY_WEAPON) != nullptr)
+		{
+			tertiaryWeaponPossible = true;
+		}
+	}
+
+	if (!(primaryWeaponPossible || secondaryWeaponPossible || tertiaryWeaponPossible))
+	{
+		// no weapons possible..?
+		return;
+	}
+
+	{
+		ModelConditionVector::iterator itMCV;
+		for (itMCV = itMCV = data->m_conditionStates.begin(); itMCV != data->m_conditionStates.end(); ++itMCV)
+		{
+			ModelConditionInfo& item = *itMCV;
+
+			// check these fields
+			// If some field for a weapon slot is provided (ex: WeaponLaunchBone = PRIMARY Muzzle) and there isn't one for
+			// another potential weapon slot (ex: none for SECONADRY), copy the field value from the earliest weapon slot
+			// proivided to the other expected ones (ex: a new "WeaponLaunchBone = SECONDARY Muzzle" line).
+			checkForMissingWeaponSlotModelStateFix_checkFieldString(&item.m_weaponFireFXBoneName[0], primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible);
+			checkForMissingWeaponSlotModelStateFix_checkFieldString(&item.m_weaponRecoilBoneName[0], primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible);
+			checkForMissingWeaponSlotModelStateFix_checkFieldString(&item.m_weaponMuzzleFlashName[0], primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible);
+			checkForMissingWeaponSlotModelStateFix_checkFieldString(&item.m_weaponProjectileLaunchBoneName[0], primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible);
+			checkForMissingWeaponSlotModelStateFix_checkFieldString(&item.m_weaponProjectileHideShowName[0], primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible);
+			// no need - these fields are set by "validateStuff -> validateWeaponBarrelInfo" after startup (in-game) based on the above fields (set at INI-parse time).
+			//checkForMissingWeaponSlotModelStateFix_checkFieldWeaponBarrelInfoVec(&item.m_weaponBarrelInfoVec[0], primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible);
+			//checkForMissingWeaponSlotModelStateFix_checkFieldBool(&item.m_hasRecoilBonesOrMuzzleFlashes[0], primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible);
+
+			std::vector<ModelConditionFlags>::const_iterator itMCF;
+			for (itMCF = item.m_conditionsYesVec.begin(); itMCF != item.m_conditionsYesVec.end(); ++itMCF)
+			{
+				const ModelConditionFlags& itemMCF = *itMCF;
+				if (itemMCF.testForAny(flagsSlotSpecific))
+				{
+					const ModelConditionFlags filteredMCF = itemMCF.getAnd(flagsSlotSpecific);
+					flagsFound.applyOr(filteredMCF);
+				}
+			}
+		}
+	}
+
+	// no slot-specifc flags found - nothing to do
+	if (!flagsFound.any())
+	{
+		return;
+	}
+	
+	checkForMissingWeaponSlotModelStateFix_flagsTarget(flagsTarget, flagsFound, primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible, MODELCONDITION_PREATTACK_A, MODELCONDITION_PREATTACK_B, MODELCONDITION_PREATTACK_C);
+	checkForMissingWeaponSlotModelStateFix_flagsTarget(flagsTarget, flagsFound, primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible, MODELCONDITION_FIRING_A, MODELCONDITION_FIRING_B, MODELCONDITION_FIRING_C);
+	checkForMissingWeaponSlotModelStateFix_flagsTarget(flagsTarget, flagsFound, primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible, MODELCONDITION_BETWEEN_FIRING_SHOTS_A, MODELCONDITION_BETWEEN_FIRING_SHOTS_B, MODELCONDITION_BETWEEN_FIRING_SHOTS_C);
+	checkForMissingWeaponSlotModelStateFix_flagsTarget(flagsTarget, flagsFound, primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible, MODELCONDITION_RELOADING_A, MODELCONDITION_RELOADING_B, MODELCONDITION_RELOADING_C);
+	checkForMissingWeaponSlotModelStateFix_flagsTarget(flagsTarget, flagsFound, primaryWeaponPossible, secondaryWeaponPossible, tertiaryWeaponPossible, MODELCONDITION_USING_WEAPON_A, MODELCONDITION_USING_WEAPON_B, MODELCONDITION_USING_WEAPON_C);
+
+	// Is there a violation of the aforementioned constraint?
+	if (!flagsTarget.any())
+	{
+		return;
+	}
+	
+	ModelConditionVector::iterator itMCV;
+	for (itMCV = itMCV = data->m_conditionStates.begin(); itMCV != data->m_conditionStates.end(); ++itMCV)
+	{
+		ModelConditionInfo& item = *itMCV;
+		//ModelConditionFlags flagsToAdd = flagsFoundLocal.getAndOfInv(flagGroupExpected);
+
+		// Add a condition for every violator
+		// Iterate through items for the size as of the start since this may add new items to the end.
+		// Newly added items should not be part of this run-through.
+		int condI;
+		int initialCondCount = item.m_conditionsYesVec.size();
+		for (condI = 0; condI < initialCondCount; ++condI)
+		{
+			// Strangely a reference doesn't seem to be good through an internal 'm_conditionsYesVec.push_back' call affecting
+			// the size of the list, even though this shouldn't affect the outstanding reference to an element earlier in the
+			// list order? Unsure. (non-reference -> copy instead)
+			//const ModelConditionFlags& itemMCF = item.m_conditionsYesVec.at(condI);
+			const ModelConditionFlags itemMCF = item.m_conditionsYesVec.at(condI);
+					
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_PREATTACK_A, MODELCONDITION_PREATTACK_B, MODELCONDITION_PREATTACK_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_FIRING_A, MODELCONDITION_FIRING_B, MODELCONDITION_FIRING_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_BETWEEN_FIRING_SHOTS_A, MODELCONDITION_BETWEEN_FIRING_SHOTS_B, MODELCONDITION_BETWEEN_FIRING_SHOTS_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_RELOADING_A, MODELCONDITION_RELOADING_B, MODELCONDITION_RELOADING_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_USING_WEAPON_A, MODELCONDITION_USING_WEAPON_B, MODELCONDITION_USING_WEAPON_C);
+					
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_PREATTACK_B, MODELCONDITION_PREATTACK_A, MODELCONDITION_PREATTACK_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_FIRING_B, MODELCONDITION_FIRING_A, MODELCONDITION_FIRING_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_BETWEEN_FIRING_SHOTS_B, MODELCONDITION_BETWEEN_FIRING_SHOTS_A, MODELCONDITION_BETWEEN_FIRING_SHOTS_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_RELOADING_B, MODELCONDITION_RELOADING_A, MODELCONDITION_RELOADING_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_USING_WEAPON_B, MODELCONDITION_USING_WEAPON_A, MODELCONDITION_USING_WEAPON_C);
+					
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_PREATTACK_C, MODELCONDITION_PREATTACK_A, MODELCONDITION_PREATTACK_B);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_FIRING_C, MODELCONDITION_FIRING_A, MODELCONDITION_FIRING_B);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_BETWEEN_FIRING_SHOTS_C, MODELCONDITION_BETWEEN_FIRING_SHOTS_A, MODELCONDITION_BETWEEN_FIRING_SHOTS_B);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_RELOADING_C, MODELCONDITION_RELOADING_A, MODELCONDITION_RELOADING_B);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_USING_WEAPON_C, MODELCONDITION_USING_WEAPON_A, MODELCONDITION_USING_WEAPON_B);
+		}
+	}
+}
+
+void checkForMissingWeaponSlotModelStateFix_flagsTarget
+(
+	ModelConditionFlags& flagsTarget,
+	const ModelConditionFlags& flagsFound,
+	Bool primaryWeaponPossible,
+	Bool secondaryWeaponPossible,
+	Bool tertiaryWeaponPossible,
+	ModelConditionFlagType flagCheck1,
+	ModelConditionFlagType flagCheck2,
+	ModelConditionFlagType flagCheck3
+)
+{
+	if (flagsFound.test(flagCheck1) || flagsFound.test(flagCheck2) || flagsFound.test(flagCheck3))
+	{
+		if (primaryWeaponPossible && !flagsFound.test(flagCheck1))
+		{
+			flagsTarget.set(flagCheck1);
+		}
+		if (secondaryWeaponPossible && !flagsFound.test(flagCheck2))
+		{
+			flagsTarget.set(flagCheck2);
+		}
+		if (tertiaryWeaponPossible && !flagsFound.test(flagCheck3))
+		{
+			flagsTarget.set(flagCheck3);
+		}
+	}
+}
+
+void checkForMissingWeaponSlotModelStateFix_checkAddCond
+(
+	ModelConditionInfo& modelState,
+	const ModelConditionFlags& itemMCF,
+	const ModelConditionFlags& flagsTarget,
+	ModelConditionFlagType flagAdd,
+	ModelConditionFlagType flagCheck1,
+	ModelConditionFlagType flagCheck2
+)
+{
+	if (flagsTarget.test(flagAdd))
+	{
+		if (itemMCF.test(flagCheck1))
+		{
+			ModelConditionFlags clone = itemMCF;
+			clone.set(flagCheck1, 0);
+			clone.set(flagAdd, 1);
+			modelState.m_conditionsYesVec.push_back(std::move(clone));
+		}
+		if (itemMCF.test(flagCheck2))
+		{
+			ModelConditionFlags clone = itemMCF;
+			clone.set(flagCheck2, 0);
+			clone.set(flagAdd, 1);
+			modelState.m_conditionsYesVec.push_back(std::move(clone));
+		}
+	}
+}
+
+void checkForMissingWeaponSlotModelStateFix_checkFieldString
+(
+	AsciiString* fieldPtr,
+	Bool primaryWeaponPossible,
+	Bool secondaryWeaponPossible,
+	Bool tertiaryWeaponPossible
+)
+{
+	// if this field is provided at all (for at least one weapon slot)
+	if (
+		!fieldPtr[PRIMARY_WEAPON].isEmpty() ||
+		!fieldPtr[SECONDARY_WEAPON].isEmpty() ||
+		!fieldPtr[TERTIARY_WEAPON].isEmpty()
+	)
+	{
+		// check each field at each weapon slot for being empty if it's expected to be needed
+		if (primaryWeaponPossible && fieldPtr[PRIMARY_WEAPON].isEmpty())
+		{
+			// Use the earliest slot available for a value
+			if (!fieldPtr[SECONDARY_WEAPON].isEmpty())
+			{
+				fieldPtr[PRIMARY_WEAPON] = fieldPtr[SECONDARY_WEAPON];
+			}
+			else if (!fieldPtr[TERTIARY_WEAPON].isEmpty())
+			{
+				fieldPtr[PRIMARY_WEAPON] = fieldPtr[TERTIARY_WEAPON];
+			}
+		}
+		if (secondaryWeaponPossible && fieldPtr[SECONDARY_WEAPON].isEmpty())
+		{
+			if (!fieldPtr[PRIMARY_WEAPON].isEmpty())
+			{
+				fieldPtr[SECONDARY_WEAPON] = fieldPtr[PRIMARY_WEAPON];
+			}
+			else if (!fieldPtr[TERTIARY_WEAPON].isEmpty())
+			{
+				fieldPtr[SECONDARY_WEAPON] = fieldPtr[TERTIARY_WEAPON];
+			}
+		}
+		if (tertiaryWeaponPossible && fieldPtr[TERTIARY_WEAPON].isEmpty())
+		{
+			if (!fieldPtr[PRIMARY_WEAPON].isEmpty())
+			{
+				fieldPtr[TERTIARY_WEAPON] = fieldPtr[PRIMARY_WEAPON];
+			}
+			else if (!fieldPtr[SECONDARY_WEAPON].isEmpty())
+			{
+				fieldPtr[TERTIARY_WEAPON] = fieldPtr[SECONDARY_WEAPON];
+			}
+		}
+	}
+}
+
 //MODDD - temp help
 //int g_callDepth;
 
@@ -1105,18 +1369,52 @@ void automaticChangesPostINIParsing_thing(ThingTemplate* _this)
 	static NameKeyType AutoDepositUpdateNameKey = NAMEKEY("AutoDepositUpdate");
 	static NameKeyType HackInternetAIUpdateNameKey = NAMEKEY("HackInternetAIUpdate");
 	static NameKeyType OCLUpdateNameKey = NAMEKEY("OCLUpdate");
+	static NameKeyType W3DModelDrawNameKey = NAMEKEY("W3DModelDraw");
+	
+	ModelConditionFlags flagsSlotSpecific;
+	flagsSlotSpecific.set(MODELCONDITION_PREATTACK_A);
+	flagsSlotSpecific.set(MODELCONDITION_FIRING_A);
+	flagsSlotSpecific.set(MODELCONDITION_BETWEEN_FIRING_SHOTS_A);
+	flagsSlotSpecific.set(MODELCONDITION_RELOADING_A);
+	flagsSlotSpecific.set(MODELCONDITION_USING_WEAPON_A);
+	flagsSlotSpecific.set(MODELCONDITION_PREATTACK_B);
+	flagsSlotSpecific.set(MODELCONDITION_FIRING_B);
+	flagsSlotSpecific.set(MODELCONDITION_BETWEEN_FIRING_SHOTS_B);
+	flagsSlotSpecific.set(MODELCONDITION_RELOADING_B);
+	flagsSlotSpecific.set(MODELCONDITION_USING_WEAPON_B);
+	flagsSlotSpecific.set(MODELCONDITION_PREATTACK_C);
+	flagsSlotSpecific.set(MODELCONDITION_FIRING_C);
+	flagsSlotSpecific.set(MODELCONDITION_BETWEEN_FIRING_SHOTS_C);
+	flagsSlotSpecific.set(MODELCONDITION_RELOADING_C);
+	flagsSlotSpecific.set(MODELCONDITION_USING_WEAPON_C);
 
 #if defined(RENEWABLE_MONEY_SOURCE_COST_SCALAR)
 	Bool renewableMoneySourceCostReduction = false;
 #endif
 #if EXTRA_MONEY_CRATE_OCL_TRACKING
-	// more specific check for supply drop zones (know to let OCLs know they're for adjusted-value moeny crates)
+	// more specific check for supply drop zones (know to let OCLs know they're for adjusted-value money crates)
 	Bool renewableMoneyOCLSource = false;
 #endif
 
 	//g_callDepth = 0;
 
 	Int modIdx;
+	const ModuleInfo& miD = _this->getDrawModuleInfo();
+	for (modIdx = 0; modIdx < miD.getCount(); ++modIdx)
+	{
+		AsciiString modName = miD.getNthName(modIdx);
+		const ModuleData* data = miD.getNthData(modIdx);
+		if (modName.isEmpty())
+			continue;
+		NameKeyType modNameKey = NAMEKEY(modName);
+
+		if ( modNameKey == W3DModelDrawNameKey )
+		{
+			W3DModelDrawModuleData* _data = (W3DModelDrawModuleData*)data;
+			checkForMissingWeaponSlotModelStateFix(_this, _data, flagsSlotSpecific);
+		}
+	}
+
 	const ModuleInfo& mi = _this->getBehaviorModuleInfo();
 	for (modIdx = 0; modIdx < mi.getCount(); ++modIdx)
 	{
@@ -1240,7 +1538,7 @@ void automaticChangesPostINIParsing_thing(ThingTemplate* _this)
 				}
 			}
 #endif
-		}
+		} // End of module name checks
 	}
 
 	// Now to reduce the value of the renewable income source.
