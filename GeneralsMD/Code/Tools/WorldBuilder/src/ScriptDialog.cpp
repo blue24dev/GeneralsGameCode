@@ -51,7 +51,7 @@
 #define THISFILE_MOVE(_x) std::move(_x)
 #else
 // VC6 - do nothing
-#define THISFILE_MOVE(_x) x
+#define THISFILE_MOVE(_x) _x
 #endif
 
 
