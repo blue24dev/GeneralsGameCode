@@ -170,41 +170,77 @@ Real getShroudClearingRangeForLookAdjusted(const Object* obj)
 	if (!obj->isKindOf(KINDOF_AIRCRAFT))
 	{
 		// boost the final shroud-clearing range, the bigger the bonus the smaller it is (diminishing returns)
+		//   0 - 100: * 3.0 -> 2.0
+		// 100 - 200: * 2.0 -> 1.8
+		// 200 - 300: * 1.8 -> 1.4
+		// 300 - 400: * 1.4 -> 1.1
+		// 400 = 500: * 1.1 -> 1.00
 		if (shroudClearingRange <= 100)
 		{
-			shroudClearingRange = shroudClearingRange * 2.50f;
+			Real fracto = 1.0f - ((shroudClearingRange - 0.0f) / (100.0f - 0.0f));
+			shroudClearingRange = shroudClearingRange * (2.0f + fracto * (3.0f - 2.0f));
 		}
 		else if (shroudClearingRange <= 200)
 		{
-			shroudClearingRange = 100 * 2.00f + (shroudClearingRange - 100) * 1.40f;
+			Real fracto = 1.0f - ((shroudClearingRange - 100.0f) / (200.0f - 100.0f));
+			shroudClearingRange = shroudClearingRange * (1.8f + fracto * (2.0f - 1.8f));
 		}
 		else if (shroudClearingRange <= 300)
 		{
-			shroudClearingRange = 100 * 2.00f + 100 * 1.40f + (shroudClearingRange - 200) * 1.10f;
+			Real fracto = 1.0f - ((shroudClearingRange - 200.0f) / (300.0f - 200.0f));
+			shroudClearingRange = shroudClearingRange * (1.4f + fracto * (1.8f - 1.4f));
+		}
+		else if (shroudClearingRange <= 400)
+		{
+			Real fracto = 1.0f - ((shroudClearingRange - 300.0f) / (400.0f - 300.0f));
+			shroudClearingRange = shroudClearingRange * (1.1f + fracto * (1.4f - 1.1f));
+		}
+		else if (shroudClearingRange <= 500)
+		{
+			Real fracto = 1.0f - ((shroudClearingRange - 400.0f) / (500.0f - 400.0f));
+			shroudClearingRange = shroudClearingRange * (1.0f + fracto * (1.1f - 1.0f));
 		}
 		else
 		{
-			shroudClearingRange = 100 * 2.00f + 100 * 1.40f + 100 * 1.10f + (shroudClearingRange - 300);
+			// no change
 		}
 	}
 	else
 	{
 		// lower the boost for aircraft - often does the job as it comes
+		//   0 - 100: * 2.5 -> 1.75
+		// 100 - 200: * 1.75 -> 1.5
+		// 200 - 300: * 1.5 -> 1.3
+		// 300 - 400: * 1.3 -> 1.05
+		// 400 = 500: * 1.05 -> 1.00
 		if (shroudClearingRange <= 100)
 		{
-			shroudClearingRange = shroudClearingRange * 1.75f;
+			Real fracto = 1.0f - ((shroudClearingRange - 0.0f) / (100.0f - 0.0f));
+			shroudClearingRange = shroudClearingRange * (1.75f + fracto * (2.5f - 1.75f));
 		}
 		else if (shroudClearingRange <= 200)
 		{
-			shroudClearingRange = 100 * 1.50f + (shroudClearingRange - 100) * 1.20f;
+			Real fracto = 1.0f - ((shroudClearingRange - 100.0f) / (200.0f - 100.0f));
+			shroudClearingRange = shroudClearingRange * (1.5f + fracto * (1.75f - 1.5f));
 		}
 		else if (shroudClearingRange <= 300)
 		{
-			shroudClearingRange = 100 * 1.50f + 100 * 1.20f + (shroudClearingRange - 200) * 1.05f;
+			Real fracto = 1.0f - ((shroudClearingRange - 200.0f) / (300.0f - 200.0f));
+			shroudClearingRange = shroudClearingRange * (1.3f + fracto * (1.5f - 1.3f));
+		}
+		else if (shroudClearingRange <= 400)
+		{
+			Real fracto = 1.0f - ((shroudClearingRange - 300.0f) / (400.0f - 300.0f));
+			shroudClearingRange = shroudClearingRange * (1.05f + fracto * (1.3f - 1.05f));
+		}
+		else if (shroudClearingRange <= 500)
+		{
+			Real fracto = 1.0f - ((shroudClearingRange - 400.0f) / (500.0f - 400.0f));
+			shroudClearingRange = shroudClearingRange * (1.0f + fracto * (1.05f - 1.0f));
 		}
 		else
 		{
-			shroudClearingRange = 100 * 1.50f + 100 * 1.20f + 100 * 1.05f + (shroudClearingRange - 300);
+			// no change
 		}
 	}
 #endif
