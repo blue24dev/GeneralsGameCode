@@ -45,6 +45,15 @@
 //MODDD - new
 #include "MainFrm.h"
 
+//MODDD - quick fix for me
+#if __cplusplus >= 201103L
+// 'std::move' should be available
+#define THISFILE_MOVE(_x) std::move(_x)
+#else
+// VC6 - do nothing
+#define THISFILE_MOVE(_x) x
+#endif
+
 
 static const Int K_LOCAL_TEAMS_VERSION_1 = 1;
 
@@ -605,7 +614,7 @@ HTREEITEM ScriptDialog::addPlayer(Int playerIndx)
 
 	//MODDD - replaced
 	//ins.item.lParam = lt.ListToInt();
-	ins.item.lParam = addScriptTreeNodeUserDataItem(std::move(lt));
+	ins.item.lParam = addScriptTreeNodeUserDataItem(THISFILE_MOVE(lt));
 
 	ins.item.pszText = (char *)fmt.str();
 	ins.item.cchTextMax = 0;
@@ -727,7 +736,7 @@ void ScriptDialog::addScriptList(HTREEITEM hPlayer, Int playerIndex, ScriptList 
 
 		//MODDD - replaced
 		//ins.item.lParam = lt.ListToInt();
-		ins.item.lParam = addScriptTreeNodeUserDataItem(std::move(lt));
+		ins.item.lParam = addScriptTreeNodeUserDataItem(THISFILE_MOVE(lt));
 
 		ins.item.pszText = (char *)fmt.str();
 		ins.item.cchTextMax = 0;
@@ -764,7 +773,7 @@ void ScriptDialog::addScriptList(HTREEITEM hPlayer, Int playerIndex, ScriptList 
 
 				//MODDD - replaced
 				//ins.item.lParam = lt.ListToInt();
-				ins.item.lParam = addScriptTreeNodeUserDataItem(std::move(lt));
+				ins.item.lParam = addScriptTreeNodeUserDataItem(THISFILE_MOVE(lt));
 
 				ins.item.pszText = (char *)fmt.str();
 				ins.item.cchTextMax = 0;
@@ -798,7 +807,7 @@ void ScriptDialog::addScriptList(HTREEITEM hPlayer, Int playerIndex, ScriptList 
 
 			//MODDD - replaced
 			//ins.item.lParam = lt.ListToInt();
-			ins.item.lParam = addScriptTreeNodeUserDataItem(std::move(lt));
+			ins.item.lParam = addScriptTreeNodeUserDataItem(THISFILE_MOVE(lt));
 
 			ins.item.pszText = (char *)fmt.str();
 			ins.item.cchTextMax = 0;
@@ -2226,7 +2235,12 @@ void ScriptDialog::OnScriptActivate()
 }
 
 //MODDD
+#if __cplusplus >= 201103L
 Int ScriptDialog::addScriptTreeNodeUserDataItem(const ListType&& userDataItem)
+#else
+// VC6 - don't use the r-value notation (double ampersands)
+Int ScriptDialog::addScriptTreeNodeUserDataItem(const ListType& userDataItem)
+#endif
 {
 	scriptTreeNodeUserDataStore.push_back(userDataItem);
 	return scriptTreeNodeUserDataStore.size() - 1;

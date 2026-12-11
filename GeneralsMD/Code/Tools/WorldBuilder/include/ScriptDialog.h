@@ -147,7 +147,12 @@ protected:
 protected:
 
 	//MODDD - new
+#if __cplusplus >= 201103L
 	Int addScriptTreeNodeUserDataItem(const ListType&& userDataItem);
+#else
+	// VC6 - don't use the r-value notation (double ampersands)
+	Int addScriptTreeNodeUserDataItem(const ListType& userDataItem);
+#endif
 	const ListType& getScriptTreeNodeUserDataItem(Int scriptTreeNodeID);
 
 	// Generated message map functions

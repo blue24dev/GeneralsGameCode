@@ -64,6 +64,15 @@
 #include <iomanip>
 */
 
+//MODDD - quick fix for me
+#if __cplusplus >= 201103L
+// 'std::move' should be available
+#define THISFILE_MOVE(_x) std::move(_x)
+#else
+// VC6 - do nothing
+#define THISFILE_MOVE(_x) x
+#endif
+
 // It would make sense to consider 'CUSTOM_ATTRIBUTE_CHANGES' sections "MODDD - for me only".
 
 // Other new functions that handle post-parsing edits:
@@ -1322,14 +1331,14 @@ void checkForMissingWeaponSlotModelStateFix_checkAddCond
 			ModelConditionFlags clone = itemMCF;
 			clone.set(flagCheck1, 0);
 			clone.set(flagAdd, 1);
-			modelState.m_conditionsYesVec.push_back(clone);
+			modelState.m_conditionsYesVec.push_back(THISFILE_MOVE(clone));
 		}
 		if (itemMCF.test(flagCheck2))
 		{
 			ModelConditionFlags clone = itemMCF;
 			clone.set(flagCheck2, 0);
 			clone.set(flagAdd, 1);
-			modelState.m_conditionsYesVec.push_back(clone);
+			modelState.m_conditionsYesVec.push_back(THISFILE_MOVE(clone));
 		}
 	}
 }
