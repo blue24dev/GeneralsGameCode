@@ -1627,7 +1627,7 @@ Bool automaticChangesPostINIParsing_thing_queryLeadsToMoneyCrate_helper(const Th
 
 Bool automaticChangesPostINIParsing_thing_queryLeadsToMoneyCrate(ObjectCreationList* ocl, std::set<ObjectCreationList*>& processedOCLList)
 {
-	// aaAAA more "VS6-didn't-have-this" shenanigans
+	// More "VS6-didn't-have-this" shenanigans
 	//if (processedOCLList.contains(ocl))
 	if (processedOCLList.find(ocl) != processedOCLList.end())
 	{

@@ -2274,7 +2274,9 @@ void populateComputerPlayerInfoForGeneralsChallenge(Int& playerCount)
 		
 		// All passed - add this player to a color bucket (create it if necessary)
 		Color color = player->getPlayerColor();
-		if (!colorToPlayerMap.contains(color))
+		// More "VS6-didn't-have-this" shenanigans
+		//if (!colorToPlayerMap.contains(color))
+		if (colorToPlayerMap.find(color) != colorToPlayerMap.end())
 		{
 			colorToPlayerMap_order.push_back(colorToPlayerMap.insert(std::make_pair(color, std::vector<Player*>())).first);
 		}
