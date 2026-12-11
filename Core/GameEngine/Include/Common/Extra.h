@@ -18,7 +18,7 @@ class Weapon;
 class WeaponBonus;
 struct upgradePair;
 
-enum MoneySourceType;
+enum MoneySourceType CPP_11(: Int);
 
 extern int g_dummy;
 
