@@ -1322,14 +1322,14 @@ void checkForMissingWeaponSlotModelStateFix_checkAddCond
 			ModelConditionFlags clone = itemMCF;
 			clone.set(flagCheck1, 0);
 			clone.set(flagAdd, 1);
-			modelState.m_conditionsYesVec.push_back(std::move(clone));
+			modelState.m_conditionsYesVec.push_back(clone);
 		}
 		if (itemMCF.test(flagCheck2))
 		{
 			ModelConditionFlags clone = itemMCF;
 			clone.set(flagCheck2, 0);
 			clone.set(flagAdd, 1);
-			modelState.m_conditionsYesVec.push_back(std::move(clone));
+			modelState.m_conditionsYesVec.push_back(clone);
 		}
 	}
 }
@@ -2729,7 +2729,8 @@ void extraScoreScreenStatsPrintOut()
 #endif
 
 	// List the slot players first, like 'grabMultiPlayerInfo' without sorting by score.
-	for( Int i = 0; i < ThePlayerList->m_slotSoftMax; ++i)
+	int i;
+	for(i = 0; i < ThePlayerList->m_slotSoftMax; ++i)
 	{
 		// Could filter out observer / unoccupied players with '_requireParticipant', but the score screens hows those so
 		// may as well list them as a row here too
@@ -2742,7 +2743,6 @@ void extraScoreScreenStatsPrintOut()
 
 	// For the rest of the computer players baked into the map, using the same checks as ScoreScreen.cpp's 'populateComputerPlayerInfoForGeneralsChallenge'
 	//MODDD - TODO - if this generates noise (obviously irrelevant players grabbed) for FGC_NONE skirmish/LAN games, consider '#if' checks for FGC's
-	int i;
 	for (i = 0; i < ThePlayerList->getPlayerCount(); ++i)
 	{
 		Player* player = ThePlayerList->getNthPlayer(i);
