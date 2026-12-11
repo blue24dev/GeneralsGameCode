@@ -2223,8 +2223,9 @@ void populateComputerPlayerInfoBySideRelation(Player* basePlayer, Int& playerCou
 void populateComputerPlayerInfoForGeneralsChallenge(Int& playerCount)
 {
 	// Thanks! - https://stackoverflow.com/questions/34168099/does-c-have-ordered-hash
-	std::map<Color, std::vector<Player*>> colorToPlayerMap;
-	std::vector<std::map<Color, std::vector<Player*>>::iterator> colorToPlayerMap_order;
+	// Remember - spaces between consecutive angle brackets for VC6 compiles to work
+	std::map<Color, std::vector<Player*> > colorToPlayerMap;
+	std::vector<std::map<Color, std::vector<Player*> >::iterator> colorToPlayerMap_order;
 	
 	// Iterate through all players (not necessarily slot players, includes players baked into the map).
 	// Only want players baked into the map here - likely representing the opposing general.
