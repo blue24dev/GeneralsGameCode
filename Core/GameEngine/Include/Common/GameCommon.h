@@ -107,7 +107,7 @@ inline Real ConvertAngularVelocityInDegreesPerSecToRadsPerFrame(Real degPerSec)
 }
 
 //MODDD - new, just want this to go somewhere that state machines / AI states and objects can see
-enum ACTIONSTATETYPE
+enum ACTIONSTATETYPE CPP_11(: Int)
 {
 	ACTIONSTATETYPE_ATTACK = 0,
 	ACTIONSTATETYPE_ENTER,

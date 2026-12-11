@@ -65,6 +65,9 @@
 #include "WW3D2/dx8wrapper.h"
 #include "WW3D2/Renderer.h"
 
+//MODDD - needed to know what 'INVALID_FILE_ATTRIBUTES' is for VC6 builds?
+#include <fileapi.h>
+
 //number of vertex pages allocated - allows double buffering of vertex updates.
 //while one is being rendered, another is being updated.  Improves HW parallelism.
 #define WATER_VB_PAGES	1000
