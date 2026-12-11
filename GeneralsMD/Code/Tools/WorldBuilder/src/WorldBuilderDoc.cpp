@@ -62,6 +62,10 @@
 //MODDD
 #include "W3DDevice/GameClient/W3DWaterTracks.h"
 
+//MODDD - needed to know what 'INVALID_FILE_ATTRIBUTES' is for VC6 builds
+#ifndef INVALID_FILE_ATTRIBUTES
+#define INVALID_FILE_ATTRIBUTES ((DWORD)-1)
+#endif
 
 // Can't currently have multiple open... jba.
 #define notONLY_ONE_AT_A_TIME
