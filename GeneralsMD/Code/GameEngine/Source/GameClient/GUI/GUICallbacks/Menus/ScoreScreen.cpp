@@ -2285,7 +2285,7 @@ void populateComputerPlayerInfoForGeneralsChallenge(Int& playerCount)
 
 	// Unravel the color-to-player map (based off the as-is script that now makes up 'populateComputerPlayerInfoBySideRelation').
 	int colorBucketCount = colorToPlayerMap_order.size();
-	std::vector<std::map<Color, std::vector<Player*>>::iterator>::const_iterator itr_order;
+	std::vector<std::map<Color, std::vector<Player*> >::iterator>::const_iterator itr_order;
 	for (itr_order = colorToPlayerMap_order.begin(); itr_order != colorToPlayerMap_order.end(); ++itr_order)
 	{
 		ScoreGather sg;
@@ -2301,7 +2301,7 @@ void populateComputerPlayerInfoForGeneralsChallenge(Int& playerCount)
 
 		// For this color bucket, sum up the stats for all players with that color
 		// At least one player is guaranteed per color (map's key).
-		std::pair<Color, std::vector<Player*>> entry = **itr_order;
+		std::pair<Color, std::vector<Player*> > entry = **itr_order;
 		Color color = entry.first;
 		std::vector<Player*> players = entry.second;
 		std::vector<Player*>::iterator itr_player;
