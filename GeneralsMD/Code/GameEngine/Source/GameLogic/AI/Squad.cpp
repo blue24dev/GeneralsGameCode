@@ -47,6 +47,7 @@
 #include "GameLogic/AI.h"
 #include "GameLogic/GameLogic.h"
 #include "GameLogic/Object.h"
+#include <Utility/erase_adapter.h>
 
 
 // addObject //////////////////////////////////////////////////////////////////////////////////////
@@ -150,6 +151,15 @@ const VecObjectPtr& Squad::getAllObjects(Player *player) // Not a const function
 	return m_objectsCached;
 }
 
+// ObjectIsNotSelectable //////////////////////////////////////////////////////////////////////////
+struct ObjectIsNotSelectable
+{
+	Bool operator()(const Object* obj) const
+	{
+		return !obj->isSelectable();
+	}
+};
+
 //MODDD - added a 'player' param
 //MODDD - TODO - rename to 'getObjects'?  Since it's the only public method, and there's ever a use case for
 // getting non-selectable objects externally, it makes sense for this to have a generic name.
@@ -160,19 +170,9 @@ const VecObjectPtr& Squad::getLiveObjects(Player *player)
 	// first get all the objects.
 	// cheat, since we are a member function, and just use m_objectsCached
 	getAllObjects(player);
-
 	//MODDD - redundant with additions to 'getAllObjects' now. Pending replacing this whole method with
 	// 'getAllObjects' most likely.
-	/*
-	for (VecObjectPtrIt it = m_objectsCached.begin(); it != m_objectsCached.end(); ) {
-		if (!(*it)->isSelectable()) {
-			it = m_objectsCached.erase(it);
-			continue;
-		}
-
-		++it;
-	}
-	*/
+	//std::erase_if(m_objectsCached, ObjectIsNotSelectable());
 
 	return m_objectsCached;
 }
