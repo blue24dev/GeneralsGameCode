@@ -151,6 +151,10 @@ const VecObjectPtr& Squad::getAllObjects(Player *player) // Not a const function
 	return m_objectsCached;
 }
 
+//MODDD - dummied out since the only place this is used is not needed
+// (added by TheSuperHackers for their own change)
+// ------------
+/*
 // ObjectIsNotSelectable //////////////////////////////////////////////////////////////////////////
 struct ObjectIsNotSelectable
 {
@@ -159,6 +163,8 @@ struct ObjectIsNotSelectable
 		return !obj->isSelectable();
 	}
 };
+*/
+// ------------
 
 //MODDD - added a 'player' param
 //MODDD - TODO - rename to 'getObjects'?  Since it's the only public method, and there's ever a use case for
