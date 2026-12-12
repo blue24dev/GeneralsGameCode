@@ -47,6 +47,8 @@
 #include "GameLogic/Module/BodyModule.h"
 #include "GameLogic/GameLogic.h"
 
+#include <Utility/algorithm_adapter.h>
+
 // PRIVATE ////////////////////////////////////////////////////////////////////////////////////////
 
 // PUBLIC /////////////////////////////////////////////////////////////////////////////////////////
@@ -248,7 +250,7 @@ void StickyBombUpdate::detonate()
 			primaryDamageRange += boundingCircle;
 			secondaryDamageRange += boundingCircle;
 			Real primaryDamageRangeSqr = sqr(primaryDamageRange);
-			Real radius = max(primaryDamageRange, secondaryDamageRange);
+			Real radius = std::max(secondaryDamageRange, primaryDamageRange);
 
 			SimpleObjectIterator *iter;
 			iter = ThePartitionManager->iterateObjectsInRange(boobyTrappedObject->getPosition(), radius, FROM_BOUNDINGSPHERE_3D);

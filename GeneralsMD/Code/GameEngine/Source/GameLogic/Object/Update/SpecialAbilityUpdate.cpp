@@ -1569,7 +1569,7 @@ Bool SpecialAbilityUpdate::attemptTriggerAbilityEffect(Bool& okToLoseStealth)
         UnsignedInt desiredAmount = data->m_effectValue;
 #endif
         //Check to see if they have the cash, otherwise, take the remainder!
-        cash = min( desiredAmount, cash );
+        cash = std::min( cash, desiredAmount );
 
         //MODDD - ending the block scope sooner so this only handles the transaction logic.
         // I still think a '$0' should appear if no money was stolen for feedback that something was attempted.

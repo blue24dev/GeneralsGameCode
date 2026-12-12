@@ -42,14 +42,15 @@
 #include "GameLogic/Module/JetAIUpdate.h"
 #include "GameLogic/Module/ParkingPlaceBehavior.h"
 #include "GameLogic/Module/PhysicsUpdate.h"
+//MODDD
+#include "GameLogic/Module/ContainModule.h"
 #include "GameLogic/Object.h"
 #include "GameLogic/AIPathfind.h"
 #include "GameLogic/PartitionManager.h"
 #include "GameLogic/Weapon.h"
 #include <Utility/erase_adapter.h>
 
-//MODDD
-#include "GameLogic/Module/ContainModule.h"
+#include <Utility/algorithm_adapter.h>
 
 const Real BIGNUM = 99999.0f;
 

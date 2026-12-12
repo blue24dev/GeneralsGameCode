@@ -63,6 +63,10 @@
 #include "GameLogic/Module/DeliverPayloadAIUpdate.h"
 #include "GameLogic/Module/HackInternetAIUpdate.h"
 #include "GameLogic/Module/HordeUpdate.h"
+//MODDD - include yourself properly
+#include "GameLogic/Module/StealthUpdate.h"
+//MODDD
+#include "GameLogic/Module/OpenContain.h"
 #include "GameLogic/Object.h"
 #include "GameLogic/PartitionManager.h"
 #include "GameLogic/PolygonTrigger.h"
@@ -71,10 +75,7 @@
 #include "GameLogic/Weapon.h"
 #include "Common/Radar.h"									// For TheRadar
 
-//MODDD - include yourself properly
-#include "GameLogic/Module/StealthUpdate.h"
-//MODDD
-#include "GameLogic/Module/OpenContain.h"
+#include <Utility/algorithm_adapter.h>
 
 #define SLEEPY_AI
 
@@ -367,7 +368,7 @@ void AIUpdateInterface::setGoalPositionClipped(const Coord3D* in, CommandSourceT
 			if (getObject()->isKindOf(KINDOF_AIRCRAFT) && getObject()->isSignificantlyAboveTerrain() && m_curLocomotor != nullptr)
 			{
 				// aircraft must stay further away from the map edges, to prevent getting "lost"
-				fudge = max(fudge, m_curLocomotor->getPreferredHeight());
+				fudge = std::max(m_curLocomotor->getPreferredHeight(), fudge);
 			}
 			Region3D mapRegion;
 			TheTerrainLogic->getExtent( &mapRegion );

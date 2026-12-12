@@ -61,10 +61,13 @@
 #include "GameNetwork/GameInfo.h"
 #include "GameNetwork/NetworkDefs.h"
 
+#include <Utility/algorithm_adapter.h>
+
 //MODDD
 #if FORCE_GAME_CONTEXT == FGC_CAMPAIGN
 #include "GameLogic/PeekSideNames.h"
 #endif
+
 
 //-------------------------------------------------------------------------------
 // PRIVATE DATA ///////////////////////////////////////////////////////////////////////////////////
@@ -328,7 +331,7 @@ void WaypointMap::update()
 		}
 	}
 
-	m_numStartSpots = max(1, m_numStartSpots);
+	m_numStartSpots = std::max(m_numStartSpots, 1);
 }
 
 const char *const MapCache::m_mapCacheName = "MapCache.ini";
@@ -1127,7 +1130,7 @@ Int populateMapListboxNoReset( GameWindow *listbox, Bool useSystemMaps, MapFilte
 		lbData.battleHonors = new SkirmishBattleHonors;
 
 		lbData.w = lbData.brutalImage ? lbData.brutalImage->getImageWidth() : 10;
-		lbData.w = min(GadgetListBoxGetColumnWidth(listbox, 0), lbData.w);
+		lbData.w = std::min(lbData.w, GadgetListBoxGetColumnWidth(listbox, 0));
 		lbData.h = lbData.w;
 	}
 
@@ -1153,20 +1156,19 @@ Int populateMapListboxNoReset( GameWindow *listbox, Bool useSystemMaps, MapFilte
 	for (; curNumPlayersInMap <= MAX_SLOTS; ++curNumPlayersInMap)
 	{
 		//MODDD - adjustment
-		/*
-		buildMapListForNumPlayers(mapNames, fileNames, curNumPlayersInMap);
-
-		const Bool ok = addMapCollectionToMapListbox(lbData, mapDir, mapNames, fileNames);
-
-		mapNames.clear();
-		fileNames.clear();
-		*/
-		// ---
+		// ------
+		//buildMapListForNumPlayers(mapNames, fileNames, curNumPlayersInMap);
+		//
+		//const Bool ok = addMapCollectionToMapListbox(lbData, mapDir, mapNames, fileNames);
+		//
+		//mapNames.clear();
+		//fileNames.clear();
+		// ------
 		buildMapListForNumPlayers(nameToMapList, curNumPlayersInMap, mapDir, mapFilterMode);
 		const Bool ok = addMapCollectionToMapListbox(lbData, mapDir, nameToMapList);
 
 		nameToMapList.clear();
-		// ---
+		// ------
 
 		if (!ok)
 			break;
@@ -1185,7 +1187,7 @@ Int populateMapListboxNoReset( GameWindow *listbox, Bool useSystemMaps, MapFilte
 
 		if (lbData.selectionIndex >= bottomIndex)
 		{
-			Int newTop = max( 0, lbData.selectionIndex - max( 1, rowsOnScreen / 2 ) );
+			Int newTop = std::max( lbData.selectionIndex - std::max( rowsOnScreen / 2, 1 ), 0 );
 			//The trouble is that rowsOnScreen/2 can be zero if bottom is 1 and top is zero
 			GadgetListBoxSetTopVisibleEntry( listbox, newTop );
 		}

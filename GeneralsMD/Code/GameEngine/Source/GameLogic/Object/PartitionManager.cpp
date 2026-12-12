@@ -503,8 +503,8 @@ static Bool xy_collideTest_Rect_Circle(const CollideInfo *a, const CollideInfo *
 		{
 			vecDiff_2D(&b->position, &a->position, &cinfo->normal);
 			cinfo->normal.normalize();
-			cinfo->loc.x = (max(circ_l, rect_l) + min(circ_r, rect_r)) * 0.5f;
-			cinfo->loc.y = (max(circ_t, rect_t) + min(circ_b, rect_b)) * 0.5f;
+			cinfo->loc.x = (std::max(rect_l, circ_l) + std::min(rect_r, circ_r)) * 0.5f;
+			cinfo->loc.y = (std::max(rect_t, circ_t) + std::min(rect_b, circ_b)) * 0.5f;
 			cinfo->loc.z = (a->position.z + b->position.z) * 0.5f;
 		}
 		return true;
@@ -1066,7 +1066,7 @@ CellOutwardIterator::CellOutwardIterator(PartitionManager *mgr, Int x, Int y)
 	m_cellCenterX = x;
 	m_cellCenterY = y;
 	m_cellRadius = 0;
-	m_maxRadius = max(max(x, mgr->getCellCountX() - x), max(y, mgr->getCellCountY() - y));
+	m_maxRadius = std::max(std::max(mgr->getCellCountY() - y, y), std::max(mgr->getCellCountX() - x, x));
 	m_delta[0] = m_delta[1] = 0;
 	m_inc = -1;
 	m_cnt = 0;
@@ -1107,7 +1107,7 @@ try_again:
 			m_axis = 0;
 			m_inc = -m_inc;
 			m_cnt += 1;
-			m_cellRadius = max(IABS(m_delta[0]), IABS(m_delta[1]));
+			m_cellRadius = std::max(IABS(m_delta[1]), IABS(m_delta[0]));
 		}
 
 		m_iter = m_cnt;
@@ -1334,17 +1334,26 @@ void PartitionCell::clearUndoShroudReveal() {
 //-----------------------------------------------------------------------------
 void PartitionCell::addLooker(Int playerIndex)
 {
-	//MODDD - rearranged to be easier to understand
 	CellShroudStatus oldShroud = getShroudStatusForPlayer( playerIndex );
-
-	if (m_shroudLevel[playerIndex].m_currentShroud >= 0) {
+	//MODDD - rearranged to be easier to understand (not using this, but should be equivalent)
+	// ------------
+	/*
+	if (m_shroudLevel[playerIndex].m_currentShroud >= 0)
+	{
 		// This cell is shrouded (1) or fogged (0).
 		// Being looked at makes the cell completely visible with 1 looker (change to -1).
 		m_shroudLevel[playerIndex].m_currentShroud = -1;
-	} else {
+	}
+	else
+	{
 		// The cell is already visible & looked at by at least 1 looker. Add another looker (decrement).
 		m_shroudLevel[playerIndex].m_currentShroud--;
 	}
+	*/
+	// ------------
+	// The decreasing Algorithm: A 1 will go straight to -1, otherwise it just gets decremented
+	m_shroudLevel[playerIndex].m_currentShroud = std::min( -1, m_shroudLevel[playerIndex].m_currentShroud - 1 );
+	// ------------
 
 	CellShroudStatus newShroud = getShroudStatusForPlayer( playerIndex );
 
@@ -1363,18 +1372,38 @@ void PartitionCell::addLooker(Int playerIndex)
 //-----------------------------------------------------------------------------
 void PartitionCell::removeLooker(Int playerIndex)
 {
-	//MODDD - rearranged to be easier to understand
 	DEBUG_ASSERTCRASH( m_shroudLevel[playerIndex].m_currentShroud < 0, ("Someone is RemoveLooker-ing on a cell that is not looked at.  This will make a permanent shroud blob.") );
 
 	CellShroudStatus oldShroud = getShroudStatusForPlayer( playerIndex );
-	m_shroudLevel[playerIndex].m_currentShroud++;
-
+	//MODDD - rearranged to be easier to understand (not using this, but should be equivalent)
+	// ------------
+	/*
+	++m_shroudLevel[playerIndex].m_currentShroud;
 #if !PARTITIONMANAGER_SHROUD_NONPERSISTENT
 	// If there are no lookers, and something is actively shrouding, turn to shroud
-	if( m_shroudLevel[playerIndex].m_currentShroud == 0 && m_shroudLevel[playerIndex].m_activeShroudLevel > 0 ) {
+	if( m_shroudLevel[playerIndex].m_currentShroud == 0 && m_shroudLevel[playerIndex].m_activeShroudLevel > 0 )
+	{
 		m_shroudLevel[playerIndex].m_currentShroud = 1;
 	}
 #endif
+	*/
+	// ------------
+	//MODDD - check for the new setting
+#if !PARTITIONMANAGER_SHROUD_NONPERSISTENT
+	// the increasing Algorithm: a -1 goes up to min(1,activeLevel), otherwise it just gets incremented
+	if( m_shroudLevel[playerIndex].m_currentShroud == -1 )
+		m_shroudLevel[playerIndex].m_currentShroud = std::min( (Short)1, m_shroudLevel[playerIndex].m_activeShroudLevel );
+	else
+	{
+		DEBUG_ASSERTCRASH( m_shroudLevel[playerIndex].m_currentShroud < 0, ("Someone is RemoveLooker-ing on a cell that is not looked at.  This will make a permanent shroud blob.") );
+		m_shroudLevel[playerIndex].m_currentShroud++;
+	}
+#else
+	//MODDD - new route for '...NONPERSISTENT == 1'
+	// always do an increment then
+	++m_shroudLevel[playerIndex].m_currentShroud;
+#endif
+	// ------------
 
 	CellShroudStatus newShroud = getShroudStatusForPlayer( playerIndex );
 	
@@ -1466,9 +1495,9 @@ void PartitionCell::addShrouder( Int playerIndex )
 //-----------------------------------------------------------------------------
 void PartitionCell::removeShrouder( Int playerIndex )
 {
-	//MODDD - rearranged to be easier to understand
 	DEBUG_ASSERTCRASH( m_shroudLevel[playerIndex].m_activeShroudLevel > 0, ("'removeShrouder' called on a cell that does not have any shrouders.") );
 
+	//MODDD - rearranged to be easier to understand
 	// original block for reference
 	/*
 	// Decreasing active shroud: just decrement activeLevel.  This will never result in a client change.
@@ -3703,7 +3732,7 @@ Object *PartitionManager::getClosestObjects(
 	if (maxDist < HUGE_DIST)
 	{
 		// don't go outwards any farther than necessary.
-		maxRadius = min(m_maxGcoRadius, worldToCellDist(maxDist));
+		maxRadius = std::min(worldToCellDist(maxDist), m_maxGcoRadius);
 	}
 #if defined(INTENSE_DEBUG)
 	/*
