@@ -238,14 +238,12 @@ CanMakeType ProductionUpdate::canQueueCreateUnit( const ThingTemplate *unitType 
 	/// @todo srj -- this is horrible, but the "right" way to do it is to move
 	// ProductionUpdate to be part of ParkingPlaceBehavior, which I don't currently
 	// have time for...
-	ParkingPlaceBehaviorInterface* pp = nullptr;
-	for (BehaviorModule** i = getObject()->getBehaviorModules(); *i; ++i)
+	//MODDD - condensed 'getParkingPlaceBehavior' lookup
+	ParkingPlaceBehaviorInterface* pp = getObject()->getParkingPlaceBehavior();
+	if (pp != nullptr)
 	{
-		if ((pp = (*i)->getParkingPlaceBehaviorInterface()) != nullptr)
-		{
-			if (pp->shouldReserveDoorWhenQueued(unitType) && !pp->hasAvailableSpaceFor(unitType))
-				return CANMAKE_PARKING_PLACES_FULL;
-		}
+		if (pp->shouldReserveDoorWhenQueued(unitType) && !pp->hasAvailableSpaceFor(unitType))
+			return CANMAKE_PARKING_PLACES_FULL;
 	}
 
 	if (m_productionCount >= getProductionUpdateModuleData()->m_maxQueueEntries)
@@ -368,23 +366,20 @@ Bool ProductionUpdate::queueCreateUnit( const ThingTemplate *unitType, Productio
 	/// @todo srj -- this is horrible, but the "right" way to do it is to move
 	// ProductionUpdate to be part of ParkingPlaceBehavior, which I don't currently
 	// have time for...
-	ParkingPlaceBehaviorInterface* pp = nullptr;
-	for (BehaviorModule** i = getObject()->getBehaviorModules(); *i; ++i)
+	//MODDD - condensed 'getParkingPlaceBehavior' lookup
+	ParkingPlaceBehaviorInterface* pp = getObject()->getParkingPlaceBehavior();
+	if (pp != nullptr)
 	{
-		if ((pp = (*i)->getParkingPlaceBehaviorInterface()) != nullptr)
+		if (pp->shouldReserveDoorWhenQueued(unitType))
 		{
-			if (pp->shouldReserveDoorWhenQueued(unitType))
+			ExitInterface* exitInterface = getObject()->getObjectExitInterface();
+			if (exitInterface)
 			{
-				ExitInterface* exitInterface = getObject()->getObjectExitInterface();
-				if (exitInterface)
-				{
-					exitDoor = exitInterface->reserveDoorForExit(unitType, nullptr);
-				}
-				if (exitDoor == DOOR_NONE_AVAILABLE)
-				{
-					return FALSE;
-				}
-				break;
+				exitDoor = exitInterface->reserveDoorForExit(unitType, nullptr);
+			}
+			if (exitDoor == DOOR_NONE_AVAILABLE)
+			{
+				return FALSE;
 			}
 		}
 	}

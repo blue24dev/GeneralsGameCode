@@ -32,6 +32,8 @@
 // INCLUDES ///////////////////////////////////////////////////////////////////////////////////////
 #include "Common/STLTypedefs.h"
 
+#include <Utility/algorithm_adapter.h>
+
 class INI;
 class Xfer;
 class AsciiString;
@@ -245,6 +247,14 @@ public:
 		return tmp;
 	}
 
+	//MODDD - same as above but with an inversion of the 2nd bitmask instead
+	BitFlags getAndOfInv( const BitFlags& that ) const
+	{
+		BitFlags tmp = *this;
+		tmp.m_bits &= ~that.m_bits;
+		return tmp;
+	}
+
 	//MODDD - 'exclusive-or' operator to see which bits are different between this bitmask and 'that' as 1's in
 	// what's returned. Doesn't modify this instance.
 	BitFlags getExclusiveOr( const BitFlags& that ) const
@@ -252,6 +262,33 @@ public:
 		BitFlags tmp = *this;
 		tmp.m_bits ^= that.m_bits;
 		return tmp;
+	}
+
+	//MODDD - copies of above to apply the operation to 'this' instead of returning the modified copy w/o modifying 'this'
+	// ------------------------
+	//MODDD - 'or' operator to see which bits are 1 in either/both of the bitmasks. Doesn't modify this instance.
+	void applyOr( const BitFlags& that )
+	{
+		this->m_bits |= that.m_bits;
+	}
+
+	//MODDD - 'and' operator to see which bits are 1 in both of the bitmasks. Doesn't modify this instance.
+	void applyAnd( const BitFlags& that )
+	{
+		this->m_bits &= that.m_bits;
+	}
+
+	//MODDD - same as above but with an inversion of the 2nd bitmask instead
+	void applyAndOfInv( const BitFlags& that )
+	{
+		this->m_bits &= ~that.m_bits;
+	}
+
+	//MODDD - 'exclusive-or' operator to see which bits are different between this bitmask and 'that' as 1's in
+	// what's returned. Doesn't modify this instance.
+	void applyExclusiveOr( const BitFlags& that )
+	{
+		this->m_bits ^= that.m_bits;
 	}
 
 	void clear(const BitFlags& that)
@@ -280,7 +317,7 @@ public:
 	UnsignedInt toUnsignedInt() const noexcept
 	{
 		UnsignedInt val = 0;
-		const UnsignedInt count = min(m_bits.size(), sizeof(val) * 8);
+		const UnsignedInt count = std::min(sizeof(val) * 8, m_bits.size());
 		for (UnsignedInt i = 0; i < count; ++i)
 			val |= m_bits.test(i) * (1u << i);
 		return val;

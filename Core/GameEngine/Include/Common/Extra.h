@@ -9,6 +9,20 @@
 
 #pragma once
 
+// quick fix for me
+#if __cplusplus >= 201103L
+// modern C++
+// 'std::move' should be available
+#define RTSEXTRA_MOVE(_x) std::move(_x)
+#define RTSEXTRA_TYPE_RVALUE(_x) _x&&
+#else
+// VC6
+// do nothing
+#define RTSEXTRA_MOVE(_x) _x
+// r-value notation (double-ampersands) isn't available, so single (const l-value -> takes r-value if I understand right) will do
+#define RTSEXTRA_TYPE_RVALUE(_x) const _x&
+#endif
+
 class Player;
 class ThingTemplate;
 class WeaponTemplate;
@@ -18,7 +32,7 @@ class Weapon;
 class WeaponBonus;
 struct upgradePair;
 
-enum MoneySourceType;
+enum MoneySourceType CPP_11(: Int);
 
 extern int g_dummy;
 

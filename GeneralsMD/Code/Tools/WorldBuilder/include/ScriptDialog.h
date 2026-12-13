@@ -23,6 +23,9 @@
 
 #include "GameLogic/SidesList.h"
 
+//MODDD - new
+#include "Common/Extra.h"
+
 class ListType  {
 public:
 	enum {BOGUS_TYPE = 0, PLAYER_TYPE = 1, GROUP_TYPE, SCRIPT_IN_PLAYER_TYPE, SCRIPT_IN_GROUP_TYPE};
@@ -147,7 +150,7 @@ protected:
 protected:
 
 	//MODDD - new
-	Int addScriptTreeNodeUserDataItem(const ListType&& userDataItem);
+	Int addScriptTreeNodeUserDataItem(RTSEXTRA_TYPE_RVALUE(const ListType) userDataItem);
 	const ListType& getScriptTreeNodeUserDataItem(Int scriptTreeNodeID);
 
 	// Generated message map functions

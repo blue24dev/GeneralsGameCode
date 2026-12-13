@@ -102,6 +102,8 @@
 #include "GameClient/InGameUI.h"
 #include "GameClient/ChallengeGenerals.h"
 
+#include <Utility/algorithm_adapter.h>
+
 //MODDD
 #include "Common/FramePacer.h"
 
@@ -1324,15 +1326,15 @@ static void updateSkirmishBattleHonors(SkirmishBattleHonors& stats)
 		Int oldBrutal = stats.getEnduranceMedal(TheGameInfo->getMap(), SLOT_BRUTAL_AI);
 		if (numEasy)
 		{
-			stats.setEnduranceMedal(TheGameInfo->getMap(), SLOT_EASY_AI, max(oldEasy, numEasy + numMedium + numBrutal));
+			stats.setEnduranceMedal(TheGameInfo->getMap(), SLOT_EASY_AI, std::max(numEasy + numMedium + numBrutal, oldEasy));
 		}
 		if (numMedium)
 		{
-			stats.setEnduranceMedal(TheGameInfo->getMap(), SLOT_MED_AI, max(oldMedium, numMedium + numBrutal));
+			stats.setEnduranceMedal(TheGameInfo->getMap(), SLOT_MED_AI, std::max(numMedium + numBrutal, oldMedium));
 		}
 		if (numBrutal)
 		{
-			stats.setEnduranceMedal(TheGameInfo->getMap(), SLOT_BRUTAL_AI, max(oldBrutal, numBrutal));
+			stats.setEnduranceMedal(TheGameInfo->getMap(), SLOT_BRUTAL_AI, std::max(numBrutal, oldBrutal));
 		}
 	}
 }
@@ -1684,7 +1686,7 @@ winName.format("ScoreScreen.wnd:StaticTextScore%d", pos);
 		{
 			stats.setWins(stats.getWins()+1);
 			stats.setWinStreak(stats.getWinStreak()+1);
-			stats.setBestWinStreak(max(stats.getBestWinStreak(), stats.getWinStreak()));
+			stats.setBestWinStreak(std::max(stats.getWinStreak(), stats.getBestWinStreak()));
 			updateSkirmishBattleHonors(stats);
 			Int challengeMedals = stats.getChallengeMedals();
 			updateChallengeMedals(challengeMedals);
@@ -1754,13 +1756,13 @@ winName.format("ScoreScreen.wnd:StaticTextScore%d", pos);
 						}
 						if (slot->isOccupied())
 						{
-							lastFrameOfGame = max(lastFrameOfGame, slot->lastFrameInGame());
+							lastFrameOfGame = std::max(slot->lastFrameInGame(), lastFrameOfGame);
 						}
 						if (slot->isHuman())
 						{
 							if (i != localSlotNum)
 							{
-								latestHumanInGame = max(latestHumanInGame, slot->lastFrameInGame());
+								latestHumanInGame = std::max(slot->lastFrameInGame(), latestHumanInGame);
 							}
 						}
 					}
@@ -1795,7 +1797,7 @@ winName.format("ScoreScreen.wnd:StaticTextScore%d", pos);
 						{
 							// we pinged on the last frame someone was there - i.e. game ended in a disconnect.
 							// check if we were to blame.
-							if (TheNetwork->getPingsReceived() < max(1, TheNetwork->getPingsSent()/2)) /// @todo: what's a good percent of pings to have gotten?
+							if (TheNetwork->getPingsReceived() < std::max(TheNetwork->getPingsSent()/2, 1)) /// @todo: what's a good percent of pings to have gotten?
 							{
 								DEBUG_LOG(("We were to blame.  Leaving gameEndedInDisconnect = true"));
 							}
@@ -1928,7 +1930,7 @@ winName.format("ScoreScreen.wnd:StaticTextScore%d", pos);
 						stats.desyncsInARow++;
 						stats.disconsInARow = 0;
 						stats.winsInARow = 0;
-						stats.maxDesyncsInARow = max(stats.desyncsInARow, stats.maxDesyncsInARow);
+						stats.maxDesyncsInARow = std::max(stats.maxDesyncsInARow, stats.desyncsInARow);
 					}
 					else if (gameEndedInDisconnect)
 					{
@@ -1938,7 +1940,7 @@ winName.format("ScoreScreen.wnd:StaticTextScore%d", pos);
 						stats.desyncsInARow = 0;
 						stats.disconsInARow++;
 						stats.winsInARow = 0;
-						stats.maxDisconsInARow = max(stats.disconsInARow, stats.maxDisconsInARow);
+						stats.maxDisconsInARow = std::max(stats.maxDisconsInARow, stats.disconsInARow);
 					}
 					else if (TheVictoryConditions->isLocalAlliedVictory())
 					{
@@ -1948,7 +1950,7 @@ winName.format("ScoreScreen.wnd:StaticTextScore%d", pos);
 						stats.desyncsInARow = 0;
 						stats.disconsInARow = 0;
 						stats.winsInARow++;
-						stats.maxWinsInARow = max(stats.winsInARow, stats.maxWinsInARow);
+						stats.maxWinsInARow = std::max(stats.maxWinsInARow, stats.winsInARow);
 					}
 					else
 					{
@@ -1958,7 +1960,7 @@ winName.format("ScoreScreen.wnd:StaticTextScore%d", pos);
 						stats.desyncsInARow = 0;
 						stats.disconsInARow = 0;
 						stats.winsInARow = 0;
-						stats.maxLossesInARow = max(stats.lossesInARow, stats.maxLossesInARow);
+						stats.maxLossesInARow = std::max(stats.maxLossesInARow, stats.lossesInARow);
 					}
 
 					ScoreKeeper *s = player->getScoreKeeper();
@@ -2223,8 +2225,9 @@ void populateComputerPlayerInfoBySideRelation(Player* basePlayer, Int& playerCou
 void populateComputerPlayerInfoForGeneralsChallenge(Int& playerCount)
 {
 	// Thanks! - https://stackoverflow.com/questions/34168099/does-c-have-ordered-hash
-	std::map<Color, std::vector<Player*>> colorToPlayerMap;
-	std::vector<std::map<Color, std::vector<Player*>>::iterator> colorToPlayerMap_order;
+	// Remember - spaces between consecutive angle brackets for VC6 compiles to work
+	std::map<Color, std::vector<Player*> > colorToPlayerMap;
+	std::vector<std::map<Color, std::vector<Player*> >::iterator> colorToPlayerMap_order;
 	
 	// Iterate through all players (not necessarily slot players, includes players baked into the map).
 	// Only want players baked into the map here - likely representing the opposing general.
@@ -2273,7 +2276,9 @@ void populateComputerPlayerInfoForGeneralsChallenge(Int& playerCount)
 		
 		// All passed - add this player to a color bucket (create it if necessary)
 		Color color = player->getPlayerColor();
-		if (!colorToPlayerMap.contains(color))
+		// More "VS6-didn't-have-this" shenanigans
+		//if (!colorToPlayerMap.contains(color))
+		if (colorToPlayerMap.find(color) != colorToPlayerMap.end())
 		{
 			colorToPlayerMap_order.push_back(colorToPlayerMap.insert(std::make_pair(color, std::vector<Player*>())).first);
 		}
@@ -2282,7 +2287,7 @@ void populateComputerPlayerInfoForGeneralsChallenge(Int& playerCount)
 
 	// Unravel the color-to-player map (based off the as-is script that now makes up 'populateComputerPlayerInfoBySideRelation').
 	int colorBucketCount = colorToPlayerMap_order.size();
-	std::vector<std::map<Color, std::vector<Player*>>::iterator>::const_iterator itr_order;
+	std::vector<std::map<Color, std::vector<Player*> >::iterator>::const_iterator itr_order;
 	for (itr_order = colorToPlayerMap_order.begin(); itr_order != colorToPlayerMap_order.end(); ++itr_order)
 	{
 		ScoreGather sg;
@@ -2298,7 +2303,7 @@ void populateComputerPlayerInfoForGeneralsChallenge(Int& playerCount)
 
 		// For this color bucket, sum up the stats for all players with that color
 		// At least one player is guaranteed per color (map's key).
-		std::pair<Color, std::vector<Player*>> entry = **itr_order;
+		std::pair<Color, std::vector<Player*> > entry = **itr_order;
 		Color color = entry.first;
 		std::vector<Player*> players = entry.second;
 		std::vector<Player*>::iterator itr_player;

@@ -1783,14 +1783,11 @@ void BuildAssistant::sellObject( Object *obj )
 		obj->getAI()->aiIdle(CMD_FROM_AI);
 
 	// if it has parking places, kill anything parked there.
-	for (BehaviorModule** i = obj->getBehaviorModules(); *i; ++i)
+	//MODDD - condensed 'getParkingPlaceBehavior' lookup
+	ParkingPlaceBehaviorInterface* pp = obj->getParkingPlaceBehavior();
+	if (pp)
 	{
-		ParkingPlaceBehaviorInterface* pp = (*i)->getParkingPlaceBehaviorInterface();
-		if (pp)
-		{
-			pp->killAllParkedUnits();
-			break;
-		}
+		pp->killAllParkedUnits();
 	}
 
 	// destroy any mines that are owned by this structure, right now.

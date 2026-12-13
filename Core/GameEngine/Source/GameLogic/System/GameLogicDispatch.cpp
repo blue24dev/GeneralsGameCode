@@ -1931,6 +1931,10 @@ bool GameLogic::onQueueUnitCreate(MAYBE_UNUSED GameMessage *msg, AIGroupPtr &cur
 	if ( producer == nullptr || whatToCreate == nullptr )
 		return false;
 
+	//MODDD - somehow this was missing, I assume it should've been here? Otherwise overriding build time doesn't appear to do anything
+	// Could be other subtle bugs from using the original here vs. the override that everywhere else should be using, hopefully.
+	whatToCreate = (const ThingTemplate*)whatToCreate->getFinalOverride();
+
 	// get the production interface for the producer
 	ProductionUpdateInterface *pu = producer->getProductionUpdateInterface();
 	if( pu == nullptr )
