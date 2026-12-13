@@ -64,15 +64,6 @@
 #include <iomanip>
 */
 
-//MODDD - quick fix for me
-#if __cplusplus >= 201103L
-// 'std::move' should be available
-#define THISFILE_MOVE(_x) std::move(_x)
-#else
-// VC6 - do nothing
-#define THISFILE_MOVE(_x) _x
-#endif
-
 // It would make sense to consider 'CUSTOM_ATTRIBUTE_CHANGES' sections "MODDD - for me only".
 
 // Other new functions that handle post-parsing edits:
@@ -1140,7 +1131,8 @@ void checkForMissingWeaponSlotModelStateFix_checkFieldString
 	Bool secondaryWeaponPossible,
 	Bool tertiaryWeaponPossible
 );
-void checkForMissingWeaponSlotModelStateFix_flagsTarget(
+void checkForMissingWeaponSlotModelStateFix_flagsTarget
+(
 	ModelConditionFlags& flagsTarget,
 	const ModelConditionFlags& flagsFound,
 	Bool primaryWeaponPossible,
@@ -1150,9 +1142,10 @@ void checkForMissingWeaponSlotModelStateFix_flagsTarget(
 	ModelConditionFlagType flagCheck2,
 	ModelConditionFlagType flagCheck3
 );
-void checkForMissingWeaponSlotModelStateFix_checkAddCond(
+void checkForMissingWeaponSlotModelStateFix_checkAddCond
+(
 	ModelConditionInfo& modelState,
-	const ModelConditionFlags& itemMCF,
+	RTSEXTRA_TYPE_RVALUE(const ModelConditionFlags) itemMCF,
 	const ModelConditionFlags& flagsTarget,
 	ModelConditionFlagType flagAdd,
 	ModelConditionFlagType flagCheck1,
@@ -1264,23 +1257,23 @@ void checkForMissingWeaponSlotModelStateFix(const ThingTemplate* _this, W3DModel
 			//const ModelConditionFlags& itemMCF = item.m_conditionsYesVec.at(condI);
 			const ModelConditionFlags itemMCF = item.m_conditionsYesVec.at(condI);
 					
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_PREATTACK_A, MODELCONDITION_PREATTACK_B, MODELCONDITION_PREATTACK_C);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_FIRING_A, MODELCONDITION_FIRING_B, MODELCONDITION_FIRING_C);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_BETWEEN_FIRING_SHOTS_A, MODELCONDITION_BETWEEN_FIRING_SHOTS_B, MODELCONDITION_BETWEEN_FIRING_SHOTS_C);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_RELOADING_A, MODELCONDITION_RELOADING_B, MODELCONDITION_RELOADING_C);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_USING_WEAPON_A, MODELCONDITION_USING_WEAPON_B, MODELCONDITION_USING_WEAPON_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_PREATTACK_A, MODELCONDITION_PREATTACK_B, MODELCONDITION_PREATTACK_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_FIRING_A, MODELCONDITION_FIRING_B, MODELCONDITION_FIRING_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_BETWEEN_FIRING_SHOTS_A, MODELCONDITION_BETWEEN_FIRING_SHOTS_B, MODELCONDITION_BETWEEN_FIRING_SHOTS_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_RELOADING_A, MODELCONDITION_RELOADING_B, MODELCONDITION_RELOADING_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_USING_WEAPON_A, MODELCONDITION_USING_WEAPON_B, MODELCONDITION_USING_WEAPON_C);
 					
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_PREATTACK_B, MODELCONDITION_PREATTACK_A, MODELCONDITION_PREATTACK_C);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_FIRING_B, MODELCONDITION_FIRING_A, MODELCONDITION_FIRING_C);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_BETWEEN_FIRING_SHOTS_B, MODELCONDITION_BETWEEN_FIRING_SHOTS_A, MODELCONDITION_BETWEEN_FIRING_SHOTS_C);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_RELOADING_B, MODELCONDITION_RELOADING_A, MODELCONDITION_RELOADING_C);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_USING_WEAPON_B, MODELCONDITION_USING_WEAPON_A, MODELCONDITION_USING_WEAPON_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_PREATTACK_B, MODELCONDITION_PREATTACK_A, MODELCONDITION_PREATTACK_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_FIRING_B, MODELCONDITION_FIRING_A, MODELCONDITION_FIRING_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_BETWEEN_FIRING_SHOTS_B, MODELCONDITION_BETWEEN_FIRING_SHOTS_A, MODELCONDITION_BETWEEN_FIRING_SHOTS_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_RELOADING_B, MODELCONDITION_RELOADING_A, MODELCONDITION_RELOADING_C);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_USING_WEAPON_B, MODELCONDITION_USING_WEAPON_A, MODELCONDITION_USING_WEAPON_C);
 					
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_PREATTACK_C, MODELCONDITION_PREATTACK_A, MODELCONDITION_PREATTACK_B);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_FIRING_C, MODELCONDITION_FIRING_A, MODELCONDITION_FIRING_B);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_BETWEEN_FIRING_SHOTS_C, MODELCONDITION_BETWEEN_FIRING_SHOTS_A, MODELCONDITION_BETWEEN_FIRING_SHOTS_B);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_RELOADING_C, MODELCONDITION_RELOADING_A, MODELCONDITION_RELOADING_B);
-			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, itemMCF, flagsTarget, MODELCONDITION_USING_WEAPON_C, MODELCONDITION_USING_WEAPON_A, MODELCONDITION_USING_WEAPON_B);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_PREATTACK_C, MODELCONDITION_PREATTACK_A, MODELCONDITION_PREATTACK_B);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_FIRING_C, MODELCONDITION_FIRING_A, MODELCONDITION_FIRING_B);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_BETWEEN_FIRING_SHOTS_C, MODELCONDITION_BETWEEN_FIRING_SHOTS_A, MODELCONDITION_BETWEEN_FIRING_SHOTS_B);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_RELOADING_C, MODELCONDITION_RELOADING_A, MODELCONDITION_RELOADING_B);
+			checkForMissingWeaponSlotModelStateFix_checkAddCond(item, RTSEXTRA_MOVE(itemMCF), flagsTarget, MODELCONDITION_USING_WEAPON_C, MODELCONDITION_USING_WEAPON_A, MODELCONDITION_USING_WEAPON_B);
 		}
 	}
 }
@@ -1317,7 +1310,7 @@ void checkForMissingWeaponSlotModelStateFix_flagsTarget
 void checkForMissingWeaponSlotModelStateFix_checkAddCond
 (
 	ModelConditionInfo& modelState,
-	const ModelConditionFlags& itemMCF,
+	RTSEXTRA_TYPE_RVALUE(const ModelConditionFlags) itemMCF,
 	const ModelConditionFlags& flagsTarget,
 	ModelConditionFlagType flagAdd,
 	ModelConditionFlagType flagCheck1,
@@ -1331,14 +1324,14 @@ void checkForMissingWeaponSlotModelStateFix_checkAddCond
 			ModelConditionFlags clone = itemMCF;
 			clone.set(flagCheck1, 0);
 			clone.set(flagAdd, 1);
-			modelState.m_conditionsYesVec.push_back(THISFILE_MOVE(clone));
+			modelState.m_conditionsYesVec.push_back(RTSEXTRA_MOVE(clone));
 		}
 		if (itemMCF.test(flagCheck2))
 		{
 			ModelConditionFlags clone = itemMCF;
 			clone.set(flagCheck2, 0);
 			clone.set(flagAdd, 1);
-			modelState.m_conditionsYesVec.push_back(THISFILE_MOVE(clone));
+			modelState.m_conditionsYesVec.push_back(RTSEXTRA_MOVE(clone));
 		}
 	}
 }

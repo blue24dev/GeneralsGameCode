@@ -1335,7 +1335,8 @@ void PartitionCell::clearUndoShroudReveal() {
 void PartitionCell::addLooker(Int playerIndex)
 {
 	CellShroudStatus oldShroud = getShroudStatusForPlayer( playerIndex );
-	//MODDD - rearranged to be easier to understand (not using this, but should be equivalent)
+
+	//MODDD - rearranged to be easier to understand (new block provided first - not using this, but should be equivalent)
 	// ------------
 	/*
 	if (m_shroudLevel[playerIndex].m_currentShroud >= 0)
@@ -1375,7 +1376,8 @@ void PartitionCell::removeLooker(Int playerIndex)
 	DEBUG_ASSERTCRASH( m_shroudLevel[playerIndex].m_currentShroud < 0, ("Someone is RemoveLooker-ing on a cell that is not looked at.  This will make a permanent shroud blob.") );
 
 	CellShroudStatus oldShroud = getShroudStatusForPlayer( playerIndex );
-	//MODDD - rearranged to be easier to understand (not using this, but should be equivalent)
+
+	//MODDD - rearranged to be easier to understand (new block provided first - not using this, but should be equivalent)
 	// ------------
 	/*
 	++m_shroudLevel[playerIndex].m_currentShroud;
@@ -1406,7 +1408,6 @@ void PartitionCell::removeLooker(Int playerIndex)
 	// ------------
 
 	CellShroudStatus newShroud = getShroudStatusForPlayer( playerIndex );
-	
 
 //	DEBUG_LOG(( "REMOVE %d, %d.  CS = %d, AS = %d for player %d.",
 //							m_cellX,
@@ -1497,17 +1498,17 @@ void PartitionCell::removeShrouder( Int playerIndex )
 {
 	DEBUG_ASSERTCRASH( m_shroudLevel[playerIndex].m_activeShroudLevel > 0, ("'removeShrouder' called on a cell that does not have any shrouders.") );
 
-	//MODDD - rearranged to be easier to understand
-	// original block for reference
-	/*
-	// Decreasing active shroud: just decrement activeLevel.  This will never result in a client change.
-	// Either it was passive shroud and is now active, or it was being looked at and still is.
-	m_shroudLevel[playerIndex].m_activeShroudLevel--;
-	*/
-
+	//MODDD - rearranged to be easier to understand (replacing the original block)
+	// ------------
+	//// Decreasing active shroud: just decrement activeLevel.  This will never result in a client change.
+	//// Either it was passive shroud and is now active, or it was being looked at and still is.
+	//m_shroudLevel[playerIndex].m_activeShroudLevel--;
+	//DEBUG_ASSERTCRASH( m_shroudLevel[playerIndex].m_activeShroudLevel >= 0, ("Shroud generation has gone negative.  This can't happen.") );
+	// ------------
 	//MODDD - need to update in this case for proper behavior.
-	// Ex: in REMOVE_FOG_OF_WAR, a lone jamming (shroud-generating) unit is destroyed. The area behind it should become visible as it normally would be.
-	// And even outside of that mode, this lets the shroud behind moving jamming units return to fog-of-war if it was that way to begin with.
+	// Ex: in REMOVE_FOG_OF_WAR, a lone jamming (shroud-generating) unit is destroyed. The area behind it should become
+	// visible as it normally would be And even outside of that mode, this lets the shroud behind moving jamming units
+	// return to fog-of-war if it was that way to begin with.
 	CellShroudStatus oldShroud = getShroudStatusForPlayer( playerIndex );
 	
 	Bool oldActiveShroudStatus = (m_shroudLevel[playerIndex].m_activeShroudLevel != 0);
@@ -1518,6 +1519,7 @@ void PartitionCell::removeShrouder( Int playerIndex )
 	
 	onActiveShroudLevelChanged(oldActiveShroudStatus, newActiveShroudStatus, playerIndex);
 	onCellShroudStatusChanged(oldShroud, newShroud, playerIndex);
+	// ------------
 }
 
 //MODDD
