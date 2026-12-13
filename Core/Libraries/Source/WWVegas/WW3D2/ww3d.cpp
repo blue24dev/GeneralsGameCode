@@ -62,7 +62,6 @@
 #include "dx8renderer.h"
 #include "Renderer.h"
 #include "render2d.h"
-#include "WWLib/bound.h"
 #include "rddesc.h"
 #include "WWMath/Vector3i.h"
 #include "dx8wrapper.h"
@@ -76,6 +75,8 @@
 #include "shdlib.h"
 #include "framgrab.h"
 #include "Lib/BaseType.h"
+
+#include <algorithm>
 
 
 const char* DAZZLE_INI_FILENAME="DAZZLE.INI";
@@ -638,13 +639,13 @@ WW3DErrorType WW3D::Render(SceneClass * scene,CameraClass * cam,bool clear,bool 
 	// set the rendering mode
 	switch(scene->Get_Polygon_Mode()) {
 		case SceneClass::POINT:
-			DX8Wrapper::Set_DX8_Render_State(D3DRS_FILLMODE,D3DFILL_POINT);
+			Renderer::Set_Fill_Mode(RenderFillMode_Point);
 			break;
 		case SceneClass::LINE:
-			DX8Wrapper::Set_DX8_Render_State(D3DRS_FILLMODE,D3DFILL_WIREFRAME);
+			Renderer::Set_Fill_Mode(RenderFillMode_Wireframe);
 			break;
 		case SceneClass::FILL:
-			DX8Wrapper::Set_DX8_Render_State(D3DRS_FILLMODE,D3DFILL_SOLID);
+			Renderer::Set_Fill_Mode(RenderFillMode_Solid);
 			break;
 	}
 
@@ -686,7 +687,7 @@ WW3DErrorType WW3D::Render(
 	rinfo.Camera.Apply();
 
 	// set the rendering mode
-	DX8Wrapper::Set_DX8_Render_State(D3DRS_FILLMODE,D3DFILL_SOLID);
+	Renderer::Set_Fill_Mode(RenderFillMode_Solid);
 
 	// Install the lighting environment if one is supplied
 	if (rinfo.light_environment != nullptr) {
@@ -830,8 +831,8 @@ int WW3D::Get_Collision_Box_Display_Mask()
 void WW3D::Normalize_Coordinates(int x, int y, float &fx, float &fy)
 {
 	// clip the coordinates back into the resolution of the screen
-	x = Bound(x, 0, Renderer::Get_Device_Resolution_Width());
-	y = Bound(y, 0, Renderer::Get_Device_Resolution_Height());
+	x = clamp(0, x, Renderer::Get_Device_Resolution_Width());
+	y = clamp(0, y, Renderer::Get_Device_Resolution_Height());
 
 	// now that the coordinates are clipped convert them to their normalized values.
 	fx = (float)x / Renderer::Get_Device_Resolution_Width();
@@ -998,9 +999,7 @@ void WW3D::Make_Screen_Shot( const char * filename_base , const float gamma, con
 					for (y = 0; y < (int) height; y++) {
 						memcpy(&temp[0], &image[ 3 * width * (height - y - 1)], 3 * width * sizeof(char));
 						for (x = 0; x < width; x++) {
-							char t2 = temp[3 * x];
-							temp[3 * x] = temp[3 * x + 2];
-							temp[3 * x + 2] = t2;
+							std::swap(temp[3 * x], temp[3 * x + 2]);
 						}
 						num = file->Write(&temp[0], len * sizeof(char));
 						WWASSERT(num == len * (int)sizeof(char));

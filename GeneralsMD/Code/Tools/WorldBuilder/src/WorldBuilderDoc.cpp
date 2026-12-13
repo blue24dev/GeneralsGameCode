@@ -62,6 +62,10 @@
 //MODDD
 #include "W3DDevice/GameClient/W3DWaterTracks.h"
 
+//MODDD - needed to know what 'INVALID_FILE_ATTRIBUTES' is for VC6 builds
+#ifndef INVALID_FILE_ATTRIBUTES
+#define INVALID_FILE_ATTRIBUTES ((DWORD)-1)
+#endif
 
 // Can't currently have multiple open... jba.
 #define notONLY_ONE_AT_A_TIME
@@ -138,10 +142,13 @@ CWorldBuilderDoc::CWorldBuilderDoc() :
 	m_curWaypointID(0),
 	m_numWaypointLinks(0),
 	m_waypointTableNeedsUpdate(true),
-	m_linkCenters(true),
+	m_linkCenters(true)
 	//MODDD - though 'OnNewDocument' running initially on starting WorldBuilder should handle init before any use regardless
-	m_offsetSinceSave(0, 0)
+	// ...VC6 builds complain that this doesn't have a constructor that takes 2 params, probably auto-generated in later standards.
+	// Replacing this with 'm_offsetSinceSave.zero()' in the body instead.
+	//m_offsetSinceSave(0, 0)
 {
+	m_offsetSinceSave.zero();
 }
 
 CWorldBuilderDoc::~CWorldBuilderDoc()

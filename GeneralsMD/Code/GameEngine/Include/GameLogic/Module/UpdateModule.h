@@ -364,4 +364,8 @@ public:
 	virtual Bool useSpawnRallyPoint() const { return FALSE; }
 	virtual Bool getNaturalRallyPoint( Coord3D& rallyPoint, Bool offset = TRUE ) const {rallyPoint.x=rallyPoint.y=rallyPoint.z=0; return false;}	///< get the natural "rally point" for units to move towards
 	virtual Bool getExitPosition( Coord3D& exitPosition ) const {exitPosition.x=exitPosition.y=exitPosition.z=0; return false;};					///< access to the "Door" position of the production object
+
+	//MODDD
+	virtual ExitDoorType findDoorReservedForExit() { return DOOR_NONE_AVAILABLE; }
+
 };

@@ -42,13 +42,15 @@
 #include "GameLogic/Module/JetAIUpdate.h"
 #include "GameLogic/Module/ParkingPlaceBehavior.h"
 #include "GameLogic/Module/PhysicsUpdate.h"
+//MODDD
+#include "GameLogic/Module/ContainModule.h"
 #include "GameLogic/Object.h"
 #include "GameLogic/AIPathfind.h"
 #include "GameLogic/PartitionManager.h"
 #include "GameLogic/Weapon.h"
+#include <Utility/erase_adapter.h>
 
-//MODDD
-#include "GameLogic/Module/ContainModule.h"
+#include <Utility/algorithm_adapter.h>
 
 const Real BIGNUM = 99999.0f;
 
@@ -137,15 +139,9 @@ static ParkingPlaceBehaviorInterface* getPP(ObjectID id, Object** airfieldPP = n
 
 	if (airfieldPP)
 		*airfieldPP = airfield;
-
-	ParkingPlaceBehaviorInterface* pp = nullptr;
-	for (BehaviorModule** i = airfield->getBehaviorModules(); *i; ++i)
-	{
-		if ((pp = (*i)->getParkingPlaceBehaviorInterface()) != nullptr)
-			break;
-	}
-
-	return pp;
+	
+	//MODDD - condensed 'getParkingPlaceBehavior' lookup
+	return airfield->getParkingPlaceBehavior();
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -2628,22 +2624,18 @@ Bool JetAIUpdate::getSneakyTargetingOffset(Coord3D* offset) const
 }
 
 //----------------------------------------------------------------------------------------
+struct ObjectIDIsGone
+{
+	Bool operator()(ObjectID id) const
+	{
+		return TheGameLogic->findObjectByID(id) == nullptr;
+	}
+};
+
+//----------------------------------------------------------------------------------------
 void JetAIUpdate::pruneDeadTargeters()
 {
-	if (!m_targetedBy.empty())
-	{
-		for (std::list<ObjectID>::iterator it = m_targetedBy.begin(); it != m_targetedBy.end(); /* empty */ )
-		{
-			if (TheGameLogic->findObjectByID(*it) == nullptr)
-			{
-				it = m_targetedBy.erase(it);
-			}
-			else
-			{
-				++it;
-			}
-		}
-	}
+	std::erase_if(m_targetedBy, ObjectIDIsGone());
 }
 
 //----------------------------------------------------------------------------------------
@@ -2844,33 +2836,32 @@ void JetAIUpdate::doLandingCommand(Object *airfield, CommandSourceType cmdSource
 			m_landingPosForHelipadStuff = tmp;
 	}
 
-	for (BehaviorModule** i = airfield->getBehaviorModules(); *i; ++i)
+	
+	//MODDD - condensed 'getParkingPlaceBehavior' lookup
+	ParkingPlaceBehaviorInterface* pp = airfield->getParkingPlaceBehavior();
+	if (pp == nullptr)
+		return;
+
+	if (
+		//MODDD
+		//getObject()->isKindOf(KINDOF_PRODUCED_AT_HELIPAD) ||
+		!canOccupyAirFieldParkingSpace() ||
+		pp->reserveSpace(getObject()->getID(), friend_getParkingOffset(), nullptr))
 	{
-		ParkingPlaceBehaviorInterface* pp = (*i)->getParkingPlaceBehaviorInterface();
-		if (pp == nullptr)
-			continue;
-
-		if (
-			//MODDD
-			//getObject()->isKindOf(KINDOF_PRODUCED_AT_HELIPAD) ||
-			!canOccupyAirFieldParkingSpace() ||
-			pp->reserveSpace(getObject()->getID(), friend_getParkingOffset(), nullptr))
+		// if we had a space at another airfield, release it
+		ParkingPlaceBehaviorInterface* oldPP = getPP(getObject()->getProducerID());
+		if (oldPP != nullptr && oldPP != pp)
 		{
-			// if we had a space at another airfield, release it
-			ParkingPlaceBehaviorInterface* oldPP = getPP(getObject()->getProducerID());
-			if (oldPP != nullptr && oldPP != pp)
-			{
-				oldPP->releaseSpace(getObject()->getID());
-			}
-
-			getObject()->setProducer(airfield);
-			DEBUG_ASSERTCRASH(isOutOfSpecialReloadAmmo() == false, ("Hmm, this seems unlikely -- isOutOfSpecialReloadAmmo()==false"));
-			setFlag(USE_SPECIAL_RETURN_LOCO, false);
-			setFlag(ALLOW_INTERRUPT_AND_RESUME_OF_CUR_STATE_FOR_RELOAD, false);
-			setLastCommandSource( cmdSource );
-			getStateMachine()->setState(RETURNING_FOR_LANDING);
-			return;
+			oldPP->releaseSpace(getObject()->getID());
 		}
+
+		getObject()->setProducer(airfield);
+		DEBUG_ASSERTCRASH(isOutOfSpecialReloadAmmo() == false, ("Hmm, this seems unlikely -- isOutOfSpecialReloadAmmo()==false"));
+		setFlag(USE_SPECIAL_RETURN_LOCO, false);
+		setFlag(ALLOW_INTERRUPT_AND_RESUME_OF_CUR_STATE_FOR_RELOAD, false);
+		setLastCommandSource( cmdSource );
+		getStateMachine()->setState(RETURNING_FOR_LANDING);
+		return;
 	}
 }
 

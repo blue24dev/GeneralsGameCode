@@ -200,7 +200,16 @@ public:
 	/** this is called after all the Modules for a given Thing are created; it
 		allows Modules to resolve any inter-Module dependencies.
 	*/
+	//MODDD - NOTE - this is redundant with 'CreateModule::OnCreate', though I think having this event available for all
+	// modules (here) is easier to work with.
 	virtual void onObjectCreated() { }
+
+	//MODDD - event on an object that starts in an under-construction state reaching 100% completion.
+	// Ex: a building that should set special ability cooldown times on finishing construciton and not necessarily at spawn
+	// (0% progress).
+	//MODDD - NOTE - this is redundant with 'CreateModule::onBuildComplete', though I think having this event available for
+	// all modules (here) is easier to work with.
+	virtual void onObjectBuildComplete() { }
 
 	/**
 		this is called whenever a drawable is bound to the object.

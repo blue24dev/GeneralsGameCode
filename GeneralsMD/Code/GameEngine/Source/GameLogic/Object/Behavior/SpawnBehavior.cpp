@@ -69,24 +69,32 @@ SpawnBehavior::SpawnBehavior( Thing *thing, const ModuleData* moduleData )
 
 	m_framesToWait = 0;
 	m_firstBatchCount = 0;
+
+	//MODDD - removing 'm_oneShotCountdown'. I don't follow using 'm_spawnNumberData' as how many frames to wait before
+	// spawning something - always be instantaneous
+	/*
 	if( md->m_isOneShotData )
 		m_oneShotCountdown = md->m_spawnNumberData;
 	else
 		m_oneShotCountdown = -1;
+	*/
 
-	m_active = TRUE;
+	//MODDD - removing 'm_active'
+	//m_active = TRUE;
 
 	m_replacementTimes.clear();
 	// The initializing of the initial bursters is handled in the first update @todo invent an object::postConstructionProcess() some day
 	m_initialBurstCountdown = md->m_initialBurst;
-	m_initialBurstTimesInited = FALSE;
+	//MODDD - 'm_initialBurstTimesInited' removed
+	//m_initialBurstTimesInited = FALSE;
 
 
 
 	m_aggregateHealth = md->m_aggregateHealth;
 
 	m_spawnCount = NONE_SPAWNED_YET;
-	m_active = TRUE;
+	//MODDD - removing 'm_active'
+	//m_active = TRUE;
 	m_selfTaskingSpawnCount = 0;
 }
 
@@ -94,6 +102,66 @@ SpawnBehavior::SpawnBehavior( Thing *thing, const ModuleData* moduleData )
 SpawnBehavior::~SpawnBehavior()
 {
 	m_replacementTimes.clear();
+}
+
+//MODDD
+void SpawnBehavior::onObjectBuildComplete()
+{
+	//MODDD - moved from 'SpawnBehavior::update()'
+	Object* obj = getObject();
+	ExitInterface* exitInterface = obj->getObjectExitInterface();
+	const SpawnBehaviorModuleData* md = getSpawnBehaviorModuleData();
+	//MODDD - 'm_initialBurstTimesInited' removed
+	//if ( ! m_initialBurstTimesInited )
+	{
+		//m_initialBurstTimesInited = TRUE;
+
+		Bool runtimeProduced = obj->getProducerID()!=INVALID_ID; //this was produced by a production module, rather than a script or worldbuilder
+		Int now = TheGameLogic->getFrame();
+		Int burstInitCount = m_initialBurstCountdown;
+		for( int listIndex = 0; listIndex < md->m_spawnNumberData; listIndex++ )
+		{
+			//MODDD - check if this object (factory) requires reserving doors for items intended to be placed, example: hangar
+			// spaces in an air field. This avoids a race condition in Red Alert Redux seen in AI players using a helipad with
+			// 'SpawnBehavior' in the INI.
+			ParkingPlaceBehaviorInterface* pp = obj->getParkingPlaceBehavior();
+			if (pp != nullptr)
+			{
+				// Don't use the member variants ('m_...'). This is a mock run-thru to have a point of reference.
+				std::vector<AsciiString>::const_iterator templateNameIterator = md->m_spawnTemplateNameData.begin();
+				const ThingTemplate* spawnTemplate = TheThingFactory->findTemplate( *templateNameIterator );
+				if (pp->shouldReserveDoorWhenQueued(spawnTemplate))
+				{
+					ExitDoorType exitDoor;
+					exitDoor = exitInterface->reserveDoorForExit(spawnTemplate, nullptr);
+					if (exitDoor == DOOR_NONE_AVAILABLE)
+					{
+						//MODDD - TODO - what to do in this case? Try adding other 'm_replacementTimes' items later?
+						break;
+					}
+				}
+
+				++templateNameIterator;
+				if ( templateNameIterator == md->m_spawnTemplateNameData.end())
+				{
+					templateNameIterator = md->m_spawnTemplateNameData.begin();
+				}
+			}
+
+			if ( md->m_initialBurst > 0 )
+			{
+				UnsignedInt birthFrame = now;
+				if ( runtimeProduced && burstInitCount > 0)
+				{
+					--burstInitCount;
+					birthFrame += (listIndex*SPAWN_DELAY_MIN_FRAMES);
+				}
+				m_replacementTimes.push_back( runtimeProduced  );// Set all spawns to be created in rapid succession
+			}
+			else
+				m_replacementTimes.push_back( listIndex );// Set all spawns to be created as soon as possible
+		}
+	}
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -203,31 +271,8 @@ UpdateSleepTime SpawnBehavior::update()
 	}
 
 	const SpawnBehaviorModuleData* md = getSpawnBehaviorModuleData();
-	if ( ! m_initialBurstTimesInited )
-	{
-		m_initialBurstTimesInited = TRUE;
 
-		Bool runtimeProduced = getObject()->getProducerID()!=INVALID_ID; //this was produced by a production module, rather than a script or worldbuilder
-		Int now = TheGameLogic->getFrame();
-		Int burstInitCount = m_initialBurstCountdown;
-		for( int listIndex = 0; listIndex < md->m_spawnNumberData; listIndex++ )
-		{
-			if ( md->m_initialBurst > 0 )
-			{
-				UnsignedInt birthFrame = now;
-				if ( runtimeProduced && burstInitCount > 0)
-				{
-					--burstInitCount;
-					birthFrame += (listIndex*SPAWN_DELAY_MIN_FRAMES);
-				}
-				m_replacementTimes.push_back( runtimeProduced  );// Set all spawns to be created in rapid succession
-			}
-			else
-				m_replacementTimes.push_back( listIndex );// Set all spawns to be created as soon as possible
-		}
-	}
-
-
+	//MODDD - 'm_initialBurstTimesInited' block moved to 'onObjectBuildComplete'
 
 	//SPARSELY SOLVED
 	if (--m_framesToWait > 0)
@@ -261,8 +306,18 @@ UpdateSleepTime SpawnBehavior::update()
 				iterator++;
 		}
 
-		if( md->m_isOneShotData  &&  (m_oneShotCountdown <= 0) )
-			stopSpawning(); //I only trigger one batch.  ie on Creation.
+		//MODDD - removing 'm_oneShotCountdown'
+		//if( md->m_isOneShotData  &&  (m_oneShotCountdown <= 0) )
+		//	stopSpawning(); //I only trigger one batch.  ie on Creation.
+		
+		//MODDD - if this is a one-shot spawn, may as well check if this can sleep forever (no need for anymore updates)
+		if (md->m_isOneShotData)
+		{
+			if (!m_aggregateHealth && m_replacementTimes.size() == 0)
+			{
+				return UPDATE_SLEEP_FOREVER;
+			}
+		}
 	}
 	return UPDATE_SLEEP_NONE;
 }
@@ -617,9 +672,10 @@ Bool SpawnBehavior::createSpawn()
 		return FALSE;
 	}
 
-	ExitDoorType exitDoor = exitInterface->reserveDoorForExit(nullptr, nullptr);
-	if (exitDoor == DOOR_NONE_AVAILABLE)
-		return FALSE;
+	//MODDD - why do this here when there isn't a template in mind yet? Wait for the lookup ('findTemplate') below
+	//ExitDoorType exitDoor = exitInterface->reserveDoorForExit(nullptr, nullptr);
+	//if (exitDoor == DOOR_NONE_AVAILABLE)
+	//	return FALSE;
 
 	Object *newSpawn = nullptr;
 
@@ -634,11 +690,27 @@ Bool SpawnBehavior::createSpawn()
 
 	//MODDD - new
 	Bool needToFinishInit = false;
+	ExitDoorType exitDoor;
 
 													// This assures that an orphan has not just been reclaimed,
 	if( newSpawn == nullptr )	// and that we really want a new spawn, here.
 	{
 		m_spawnTemplate = TheThingFactory->findTemplate( *m_templateNameIterator );
+
+		//MODDD - moved  this check to here so that 'm_spawnTemplate' is available to provide as the first param just like
+		// clicking a build button to produce this kind of thing would require to be possible.
+		// Ex: clicking the build raptor button reserves a hangar space with this call.
+		ParkingPlaceBehaviorInterface* pp = parent->getParkingPlaceBehavior();
+		if (pp == nullptr || !pp->shouldReserveDoorWhenQueued(m_spawnTemplate))
+		{
+			exitDoor = exitInterface->reserveDoorForExit(m_spawnTemplate, nullptr);
+		}
+		else
+		{
+			exitDoor = exitInterface->findDoorReservedForExit();
+		}
+		if (exitDoor == DOOR_NONE_AVAILABLE)
+			return FALSE;
 
 		//newSpawn = TheThingFactory->newObject( m_spawnTemplate, parent->getControllingPlayer()->getDefaultTeam() );
 		//MODDD - 'newObject' -> 'newObject_partialInit'
@@ -660,6 +732,22 @@ Bool SpawnBehavior::createSpawn()
 		{
 			m_templateNameIterator = md->m_spawnTemplateNameData.begin();
 		}
+	}
+	else
+	{
+		//MODDD - new block since moving 'reserveDoorForExit' deeper.
+		// Checking for the type of the reclaimed orphan in this case should be fine?
+		ParkingPlaceBehaviorInterface* pp = parent->getParkingPlaceBehavior();
+		if (pp == nullptr || !pp->shouldReserveDoorWhenQueued(m_spawnTemplate))
+		{
+			exitDoor = exitInterface->reserveDoorForExit(newSpawn->getTemplate(), nullptr);
+		}
+		else
+		{
+			exitDoor = exitInterface->findDoorReservedForExit();
+		}
+		if (exitDoor == DOOR_NONE_AVAILABLE)
+			return FALSE;
 	}
 
 
@@ -740,8 +828,11 @@ Bool SpawnBehavior::createSpawn()
 	else
 		exitInterface->unreserveDoorForExit( exitDoor );
 
+	//MODDD - removing 'm_oneShotCountdown'
+	/*
 	if( md->m_isOneShotData )
 		m_oneShotCountdown--;
+	*/
 
 
 	if ( m_spawnCount == NONE_SPAWNED_YET )
@@ -784,8 +875,12 @@ void SpawnBehavior::onSpawnDeath( ObjectID deadSpawn, DamageInfo *damageInfo )
 	//When one dies, you push (now + delay) as the time a new one should be made
 	const SpawnBehaviorModuleData* md = getSpawnBehaviorModuleData();
 
-	Int replacementTime = md->m_spawnReplaceDelayData + TheGameLogic->getFrame();
-	m_replacementTimes.push_back( replacementTime );
+	//MODDD - don't bother for one-shot (added bounding if-then)
+	if (!md->m_isOneShotData)
+	{
+		Int replacementTime = md->m_spawnReplaceDelayData + TheGameLogic->getFrame();
+		m_replacementTimes.push_back( replacementTime );
+	}
 
 	m_spawnIDs.erase( it );
 
@@ -806,6 +901,8 @@ void SpawnBehavior::onSpawnDeath( ObjectID deadSpawn, DamageInfo *damageInfo )
 	}
 }
 
+//MODDD - removing 'm_active'
+/*
 //-------------------------------------------------------------------------------------------------
 void SpawnBehavior::stopSpawning()
 {
@@ -817,6 +914,7 @@ void SpawnBehavior::startSpawning()
 {
 	m_active = TRUE;
 }
+*/
 
 //-------------------------------------------------------------------------------------------------
 /** When I become damaged */
@@ -847,17 +945,22 @@ void SpawnBehavior::onDamage( DamageInfo *info )
 // ------------------------------------------------------------------------------------------------
 Bool SpawnBehavior::shouldTryToSpawn()
 {
-	const SpawnBehaviorModuleData *modData = getSpawnBehaviorModuleData();
-
 	// Not if we are turned off
+	//MODDD - removing 'm_active'
+	/*
 	if( !m_active )
 		return FALSE;
-	if( getObject()->getStatusBits().test( OBJECT_STATUS_RECONSTRUCTING ) && modData->m_isOneShotData )
-	{
-		// If we are a Hole rebuild, not only should we not, but we should never ask again.
-		stopSpawning();
-		return FALSE;
-	}
+	*/
+	//MODDD - I don't follow. This would skip spawning even a single time I think?
+	// Disabling.
+	// ------------
+	//if( getObject()->getStatusBits().test( OBJECT_STATUS_RECONSTRUCTING ) && modData->m_isOneShotData )
+	//{
+	//	// If we are a Hole rebuild, not only should we not, but we should never ask again.
+	//	stopSpawning();
+	//	return FALSE;
+	//}
+	// ------------
 	// Not if we are under construction or being sold
 	if( getObject()->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION) || getObject()->testStatus(OBJECT_STATUS_SOLD) )
 		return FALSE;
@@ -1118,9 +1221,12 @@ void SpawnBehavior::xfer( Xfer *xfer )
 	BehaviorModule::xfer( xfer );
 
 
+	//MODDD - 'm_initialBurstTimesInited' removed
+	/*
 	if (version >= 2) {
 		xfer->xferBool(&m_initialBurstTimesInited);
 	}
+	*/
 
 	if (version >= 3) {
 		xfer->xferUnsignedInt(&m_initialBurstCountdown);
@@ -1150,7 +1256,8 @@ void SpawnBehavior::xfer( Xfer *xfer )
 	}
 
 	// one shot countdown
-	xfer->xferInt( &m_oneShotCountdown );
+	//MODDD - removing 'm_oneShotCountdown'
+	//xfer->xferInt( &m_oneShotCountdown );
 
 	// frames to wait
 	xfer->xferInt( &m_framesToWait );
@@ -1167,7 +1274,8 @@ void SpawnBehavior::xfer( Xfer *xfer )
 	xfer->xferSTLObjectIDList( &m_spawnIDs );
 
 	// active
-	xfer->xferBool( &m_active );
+	//MODDD - removing 'm_active'
+	//xfer->xferBool( &m_active );
 
 	// aggregate health
 	xfer->xferBool( &m_aggregateHealth );

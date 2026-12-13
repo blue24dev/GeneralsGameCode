@@ -143,6 +143,10 @@ public:
 
 	// module methods
 	static Int getInterfaceMask() { return (MODULEINTERFACE_UPDATE) | (MODULEINTERFACE_DIE) | (MODULEINTERFACE_DAMAGE); }
+
+	//MODDD
+	virtual void onObjectBuildComplete() override;
+
 	virtual void onDelete() override;
 	virtual UpdateModuleInterface *getUpdate() override { return this; }
 	virtual DieModuleInterface *getDie() override { return this; }
@@ -182,8 +186,11 @@ public:
 
 	// **********************************************************************************************
 	// our own methods
+	//MODDD - removing 'm_active'
+	/*
 	void stopSpawning();	///< Whoever owns this module may want to turn it off
 	void startSpawning();	///< Whoever owns this module may want to turn it on
+	*/
 
 	void computeAggregateStates();
 //	void notifySelfTasking( Bool isSelfTasking );
@@ -194,7 +201,8 @@ private:
 	Bool createSpawn();										///< Actual work of creating a guy
 
 	const ThingTemplate* m_spawnTemplate;	///< What it is I spawn
-	Int m_oneShotCountdown;						///< and if so, this is what "once" entails
+	//MODDD - removing 'm_oneShotCountdown'
+	//Int m_oneShotCountdown;						///< and if so, this is what "once" entails
 	Int m_framesToWait;
 	Int m_firstBatchCount;   ///<how many to start off with on the first Update();
 
@@ -208,13 +216,15 @@ private:
 
 	intList m_replacementTimes;			///< A list of frame times that I need to create new spawns
 	objectIDList m_spawnIDs;				///< My darling little spawns.  I need to keep track of them explicitly for the Slave type stuff
-	Bool m_active;									///< Am I currently turned on
+	//MODDD - removing 'm_active'
+	//Bool m_active;									///< Am I currently turned on
 
 
 	Object *reclaimOrphanSpawn();		///< find existing orphaned spawn object if present
 
 	Bool m_aggregateHealth;			///< should I calc an offset for the healthbox, averaging all my spawn
-	Bool m_initialBurstTimesInited;
+	//MODDD - removed 'm_initialBurstTimesInited'
+	//Bool m_initialBurstTimesInited;
 	Int m_spawnCount;						///< so I can track for zero = kill; (aggregate)
 	UnsignedInt m_selfTaskingSpawnCount;		///< How many of my spawn have I authorized to do their own thing?
 
