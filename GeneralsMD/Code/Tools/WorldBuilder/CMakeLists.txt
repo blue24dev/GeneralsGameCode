@@ -217,6 +217,13 @@ set(WORLDBUILDER_SRC
 
 add_executable(z_worldbuilder WIN32)
 
+set_target_file_info(z_worldbuilder
+    OUTPUT_NAME WorldBuilderZH
+    OUTPUT_SUFFIX
+    DESCRIPTION "World Builder"
+    RC_FILE res/WorldBuilder.rc
+)
+
 target_sources(z_worldbuilder PRIVATE ${WORLDBUILDER_SRC})
 
 target_include_directories(z_worldbuilder PRIVATE
@@ -245,7 +252,4 @@ if(WIN32 OR "${CMAKE_SYSTEM}" MATCHES "Windows")
     target_link_options(z_worldbuilder PRIVATE /NODEFAULTLIB:libci.lib /NODEFAULTLIB:libc.lib)
     target_compile_definitions(z_worldbuilder PRIVATE _AFXDLL)
     target_sources(z_worldbuilder PRIVATE res/WorldBuilder.rc)
-    set_target_properties(z_worldbuilder PROPERTIES OUTPUT_NAME "WorldBuilderZH${RTS_BUILD_OUTPUT_SUFFIX}")
-else()
-    set_target_properties(z_worldbuilder PROPERTIES OUTPUT_NAME "worldbuilderzh${RTS_BUILD_OUTPUT_SUFFIX}")
 endif()
