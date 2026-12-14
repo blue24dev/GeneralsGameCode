@@ -79,7 +79,7 @@
 	#define MEMORYPOOL_DEBUG_GARBAGE_FILL
 #else
 	// Choose: do the garbage-fill anyway?
-	#define MEMORYPOOL_DEBUG_GARBAGE_FILL
+	//#define MEMORYPOOL_DEBUG_GARBAGE_FILL
 #endif
 // ---
 
