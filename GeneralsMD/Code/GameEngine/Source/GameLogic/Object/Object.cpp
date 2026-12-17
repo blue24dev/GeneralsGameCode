@@ -1712,7 +1712,8 @@ void Object::setStatus( ObjectStatusMaskType objectStatus, Bool set )
 		m_repulsorHelper->sleepUntil(TheGameLogic->getFrame() + 2*LOGICFRAMES_PER_SECOND);
 	}
 
-	//MODDD - if whether this object is able to use stealth or not changed (ex: upgrade just enabled it where it wasn't previously),
+	//MODDD - New block
+	// If whether this object is able to use stealth or not changed (ex: upgrade just enabled it where it wasn't previously),
 	// need to notify the thing I'm inside of to adjust its stealth-count.
 	if( statusChanged.test( OBJECT_STATUS_CAN_STEALTH ) )
 	{
