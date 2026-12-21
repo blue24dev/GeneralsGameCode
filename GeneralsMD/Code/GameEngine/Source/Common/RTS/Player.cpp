@@ -4171,6 +4171,8 @@ Bool Player::isUnaffiliated() const
 {
 	return ThePlayerList->isPlayerUnaffiliated(this);
 }
+
+//MODDD - convenience feature
 Bool Player::isPlayerViewer() const
 {
 	return ThePlayerList->isPlayerViewer(this);
