@@ -48,6 +48,8 @@
 #include "GameLogic/Module/ContainModule.h"
 #include "GameLogic/ExperienceTracker.h"
 
+#include <Utility/algorithm_adapter.h>
+
 //-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
 HijackerUpdate::HijackerUpdate( Thing *thing, const ModuleData *moduleData ) : UpdateModule( thing, moduleData )
@@ -105,7 +107,7 @@ UpdateSleepTime HijackerUpdate::update()
 				//MODDD - per a similar change in ConvertToHijackedVehicleCrateCollide.cpp (copy hijacker veterancy to victim),
 				// adding a is-trainable check and only transferring a higher level in the target to the hijacker
 				/*
-				VeterancyLevel highestLevel = MAX(targetExp->getVeterancyLevel(),jackerExp->getVeterancyLevel());
+				VeterancyLevel highestLevel = std::max(jackerExp->getVeterancyLevel(), targetExp->getVeterancyLevel());
 				jackerExp->setVeterancyLevel( highestLevel );
 				targetExp->setVeterancyLevel( highestLevel );
 				*/
