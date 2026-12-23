@@ -1423,6 +1423,7 @@ void GameLogic::tryStartNewGame( Bool loadingSaveGame )
 			{
 				slot->saveOriginalSetup();
 			}
+
 #if FORCE_GAME_CONTEXT == FGC_NONE
 			if (slot->isAI())
 			{
