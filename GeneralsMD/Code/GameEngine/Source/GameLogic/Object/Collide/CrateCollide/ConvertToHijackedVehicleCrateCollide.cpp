@@ -56,6 +56,8 @@
 #include "GameLogic/ScriptEngine.h"
 #include "GameLogic/Module/DozerAIUpdate.h"
 
+#include <Utility/algorithm_adapter.h>
+
 //MODDD
 #include "GameLogic/HijackUtil.h"
 #include "GameLogic/Module/EjectPilotDie.h"
@@ -281,7 +283,7 @@ Bool ConvertToHijackedVehicleCrateCollide::executeCrateBehavior( Object *other )
 		// Changing to replace the victim's veterancy with the hijacker's instead.
 		// Also, require the target to be trainable for a veterancy transfer.
 		/*
-		VeterancyLevel highestLevel = MAX(targetExp->getVeterancyLevel(),jackerExp->getVeterancyLevel());
+		VeterancyLevel highestLevel = std::max(jackerExp->getVeterancyLevel(), targetExp->getVeterancyLevel());
 		jackerExp->setVeterancyLevel( highestLevel, FALSE );
 		targetExp->setVeterancyLevel( highestLevel, FALSE );
 		*/

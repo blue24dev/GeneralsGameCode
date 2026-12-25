@@ -395,6 +395,20 @@
 // (default of 10 seconds if map script/elsewhere? doesn't specify)
 //#define FORCE_AI_TEAM_BUILD_DELAY_SECONDS 0
 
+// If '_ENABLED', grant '_AMOUNT' if the computer player's money does not exceed '_REQ_MAX_TOTAL' and the player's income
+// per minute does not exceed '_REQ_MAX_INCOME_PER_MIN' for '_REQ_TIME' seconds.
+// This is meant to replace the commonly seen existing way of handling money cheats for computer players seen in retail:
+// granting it instantly by a map script that checks for being low on money.
+// The difference is, this enforces a stricter delay so a computer player can't be assisted by out-of-game assistance too
+// excessively. This means that cutting off a computer player's economy will have a greater impact than virtually nothing
+// seen vs. skirmish AI and generals challenges across some mods that use aggressive map scripts (ex: every single frame,
+// if under 5000, grant 10000 - something similar to this was observed in Contra's China boss GC map).
+//#define CUSTOM_AUTOMATIC_MONEY_GRANT_ENABLED 0
+//#define CUSTOM_AUTOMATIC_MONEY_GRANT_AMOUNT 2000
+//#define CUSTOM_AUTOMATIC_MONEY_GRANT_REQ_MAX_TOTAL 3000
+//#define CUSTOM_AUTOMATIC_MONEY_GRANT_REQ_MAX_INCOME_PER_MIN 1200
+//#define CUSTOM_AUTOMATIC_MONEY_GRANT_REQ_TIME 20
+
 // Disable the fog-of-war mechanic entirely. Debugger's dream. Or to watch the AI duke it out without
 // having to be a replay.
 // Hey, you know AI players were already playing without it anyway.
@@ -640,8 +654,14 @@
 #define BLOCK_GIVE_MONEY_SCRIPT_FOR_COMPUTER_PLAYERS 0
 //#define RENEWABLE_MONEY_SOURCE_HALF_EFFECTIVE 1
 //#define RENEWABLE_MONEY_SOURCE_COST_SCALAR 0.8
-#define FORCE_AI_TEAM_BUILD_DELAY_SECONDS 1
 //#define SCRIPT_TIMINGS_SCALAR 1.25
+#define FORCE_AI_TEAM_BUILD_DELAY_SECONDS 2
+
+#define CUSTOM_AUTOMATIC_MONEY_GRANT_ENABLED 1
+#define CUSTOM_AUTOMATIC_MONEY_GRANT_AMOUNT 2000
+#define CUSTOM_AUTOMATIC_MONEY_GRANT_REQ_MAX_TOTAL 3000
+#define CUSTOM_AUTOMATIC_MONEY_GRANT_REQ_MAX_INCOME_PER_MIN 1200
+#define CUSTOM_AUTOMATIC_MONEY_GRANT_REQ_TIME 20
 
 #define REMOVE_FOG_OF_WAR 0
 #define REMOVE_FOG_OF_WAR_ALT 0

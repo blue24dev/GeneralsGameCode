@@ -808,10 +808,6 @@ Int APIENTRY WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	// Because starting a program in another folder with the debugger attached & able to find files around itself is too hard for visual studio to do.
   //SleepEx(5000, FALSE);
 
-#ifdef RTS_PROFILE_LEGACY
-  Profile::StartRange("init");
-#endif
-
 	try {
 
 		SetUnhandledExceptionFilter( UnHandledExceptionFilter );
@@ -850,7 +846,7 @@ Int APIENTRY WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 
 // Force "splash image" to be loaded from a file, not a resource so same exe can be used in different localizations.
-#if defined(RTS_DEBUG) || defined RTS_PROFILE_LEGACY
+#if defined(RTS_DEBUG)
 
 			// check both localized directory and root dir
 		char filePath[_MAX_PATH];
