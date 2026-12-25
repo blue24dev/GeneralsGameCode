@@ -431,6 +431,12 @@ StateReturnType AITNGuardInnerState::update()
 			}
 		}
 
+		// TheSuperHackers @bugfix Cryo 16/12/2026 Do not use the attack state when onEnter did not create one.
+		if (m_attackState == nullptr)
+		{
+			return STATE_SUCCESS;
+		}
+
 		if (m_scanForEnemy) {
 			m_scanForEnemy = false; // we just do 1 scan.
 			nemesis = TunnelNetworkScan(owner);
@@ -450,6 +456,12 @@ StateReturnType AITNGuardInnerState::update()
 			getGuardMachine()->setNemesisID(teamVictim->getID());
 		}
 	}
+
+	if (m_attackState == nullptr)
+	{
+		return STATE_SUCCESS;
+	}
+
 	return m_attackState->update();
 }
 
@@ -544,6 +556,12 @@ StateReturnType AITNGuardOuterState::onEnter()
 //--------------------------------------------------------------------------------------
 StateReturnType AITNGuardOuterState::update()
 {
+	// TheSuperHackers @bugfix Cryo 16/12/2026 Do not use the attack state when onEnter did not create one.
+	if (m_attackState == nullptr)
+	{
+		return STATE_SUCCESS;
+	}
+
 	Object *owner = getMachineOwner();
 
 	//MODDD - game crashed on a 4v4 multiplayer game in Contra, 'AITunnelNetworkGuardState::update' calling
@@ -911,6 +929,12 @@ StateReturnType AITNGuardAttackAggressorState::onEnter()
 //-------------------------------------------------------------------------------------------------
 StateReturnType AITNGuardAttackAggressorState::update()
 {
+	// TheSuperHackers @bugfix Cryo 16/12/2026 Do not use the attack state when onEnter did not create one.
+	if (m_attackState == nullptr)
+	{
+		return STATE_SUCCESS;
+	}
+
 	if (m_attackState->getMachine()->getCurrentStateID() == AttackStateMachine::FIRE_WEAPON) {
 		Object *nemesis = TheGameLogic->findObjectByID(getGuardMachine()->getNemesisID());
 		Player *ownerPlayer = getMachineOwner()->getControllingPlayer();

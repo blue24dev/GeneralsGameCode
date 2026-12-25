@@ -1712,7 +1712,8 @@ void Object::setStatus( ObjectStatusMaskType objectStatus, Bool set )
 		m_repulsorHelper->sleepUntil(TheGameLogic->getFrame() + 2*LOGICFRAMES_PER_SECOND);
 	}
 
-	//MODDD - if whether this object is able to use stealth or not changed (ex: upgrade just enabled it where it wasn't previously),
+	//MODDD - New block
+	// If whether this object is able to use stealth or not changed (ex: upgrade just enabled it where it wasn't previously),
 	// need to notify the thing I'm inside of to adjust its stealth-count.
 	if( statusChanged.test( OBJECT_STATUS_CAN_STEALTH ) )
 	{
@@ -1727,6 +1728,7 @@ void Object::setStatus( ObjectStatusMaskType objectStatus, Bool set )
 		}
 	}
 
+#if !(RTS_GENERALS && (RETAIL_COMPATIBLE_CRC || RETAIL_COMPATIBLE_XFER_SAVE))
 	//MODDD - replaced block
 	// ---
 	/*
@@ -1752,6 +1754,7 @@ void Object::setStatus( ObjectStatusMaskType objectStatus, Bool set )
 		}
 	}
 	// ---
+#endif
 
 	// when an object's construction status changes, it needs to have its partition data updated,
 	// in order to maintain the shroud correctly.
@@ -4700,9 +4703,9 @@ Bool Object::getHealthBoxDimensions(Real &healthBoxHeight, Real &healthBoxWidth)
 	}
 
 	//just add the major and minor axes
-	Real size = MAX(20.0f, MIN(150.0f, (getGeometryInfo().getMajorRadius() + getGeometryInfo().getMinorRadius())) );
+	Real size = std::max(std::min((getGeometryInfo().getMajorRadius() + getGeometryInfo().getMinorRadius()), 150.0f), 20.0f);
 	healthBoxHeight = 3.0f;
-	healthBoxWidth = MAX(20.0f, size * 2.0f);
+	healthBoxWidth = std::max(size * 2.0f, 20.0f);
 	return TRUE;
 
 #endif
@@ -5304,22 +5307,16 @@ void Object::crc( Xfer *xfer )
 	* 6: We do indeed need to save m_containedBy.  The comment misrepresents what the contain module will do.
 	* 7: save full mtx, not pos+orient.
 	* 8: Kris: Conversion of object status bits from UnsignedInt to BitFlags<>
-	* 9: Extra sighting for reveal to all with different range units
+	* 9: Extra sighting for reveal to all with different range units (Added in Zero Hour)
 	*/
 //-------------------------------------------------------------------------------------------------
 void Object::xfer( Xfer *xfer )
 {
 	// version
-#if RTS_GENERALS
-
-#if RETAIL_COMPATIBLE_XFER_SAVE
+#if RTS_GENERALS && RETAIL_COMPATIBLE_XFER_SAVE
 	const XferVersion currentVersion = 7;
 #else
-	const XferVersion currentVersion = 8;
-#endif
-
-#else
-	//MODDD - was 9
+	//MODDD - was 9, increased by 1
 	const XferVersion currentVersion = 10;
 #endif
 	XferVersion version = currentVersion;
@@ -6770,7 +6767,7 @@ void Object::look()
 		// Some things get Destroyed directly without hitting Death.
 		if( !isDestroyed() && !isEffectivelyDead() )
 		{
-
+#if !RTS_GENERALS
       ContainModuleInterface * contain = (getContainedBy() ? getContainedBy()->getContain() : nullptr);
       if ( contain && !contain->isGarrisonable() )
           return;// dont look, 'cause you are in a tunnel, now
@@ -6778,6 +6775,7 @@ void Object::look()
 			// you entered the transport.  Remember, this hackiness is caused by the fact that we never realized that
 			// garrisoned buildings weren't looking, we were just seeing the leftover last look of the guy inside.
 			// Otherwise we'd just have enclosingContainer control looking which is the 'correct' answer.
+#endif
 
 			//MODDD - '...ForLook' variant used instead
 			Real shroudClearingRange = getShroudClearingRangeForLook();
@@ -6806,10 +6804,14 @@ void Object::look()
 					}
 
 					// Other players can also be looking through our eyes.
+#if RTS_GENERALS
+					lookingMask |= controller->getVisionSpiedMask();
+#else
 					//MODDD - replacing retail behavior. Don't allow cloaked units, etc. to be revealed during spy abilities
 					// (or rather, clear fog/shroud).
 					//lookingMask |= m_visionSpiedMask;
 					lookingMask |= getFilteredVisionSpiedMask();
+#endif
 				}
 #else
 				// Separate player mask for neutral/enemy players that happen to be looking at the object, either through
@@ -6893,6 +6895,7 @@ void Object::look()
 	//									));
 			}
 
+#if !(RTS_GENERALS && (RETAIL_COMPATIBLE_CRC || RETAIL_COMPATIBLE_XFER_SAVE))
 			//Now reveal to everyone if we're special. Note this works differently than KINDOF_REVEAL_TO_ALL because
 			//the kindof uses the same range as allies, spies, and owners would see. This template based shroud
 			//reveal to all range can specify a different value so we can get a much smaller reveal distance.
@@ -6929,6 +6932,7 @@ void Object::look()
 					m_partitionRevealAllLastLook->radius = shroudRevealToAllRange;
 				}
 			}
+#endif
 		}
 	}
 }

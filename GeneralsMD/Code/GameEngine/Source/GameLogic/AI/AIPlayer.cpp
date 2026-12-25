@@ -3083,6 +3083,9 @@ void AIPlayer::update()
 {
 	//USE_PERF_TIMER(AIPlayer_update)
 
+	//MODDD - TODO
+	//rts_extra::checkIncomeStagnation();
+
 	doBaseBuilding();		// See if it's time to build another building.
 
 	checkReadyTeams(); // See if any teams are ready to start.
