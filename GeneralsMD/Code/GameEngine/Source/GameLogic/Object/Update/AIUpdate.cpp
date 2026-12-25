@@ -514,7 +514,11 @@ void AIUpdateInterface::requestPath( Coord3D *destination, Bool isFinalGoal )
 		/* Requesting path very quickly.  Can cause a spin. */
 		//DEBUG_LOG(("%d Pathfind - repathing in less than 3 frames.  Waiting 1 second",
 			//TheGameLogic->getFrame()));
-		setQueueForPathTime(LOGICFRAMES_PER_SECOND);
+
+		//MODDD - wait for 3 seconds instead
+		//setQueueForPathTime(LOGICFRAMES_PER_SECOND);
+		setQueueForPathTime(3*LOGICFRAMES_PER_SECOND);
+
 		// See if it has been too soon.
 		// jba intense debug
 		//DEBUG_LOG(("Info - RePathing very quickly %d, %d.", m_pathTimestamp, TheGameLogic->getFrame()));
@@ -549,7 +553,11 @@ void AIUpdateInterface::requestAttackPath( ObjectID victimID, const Coord3D* vic
 	if (m_pathTimestamp > TheGameLogic->getFrame()-3) {
 		/* Requesting path very quickly.  Can cause a spin. */
 		//DEBUG_LOG(("%d Pathfind - repathing in less than 3 frames.  Waiting 2 second",TheGameLogic->getFrame()));
-		setQueueForPathTime(2*LOGICFRAMES_PER_SECOND);
+
+		//MODDD - wait for 4 seconds instead
+		//setQueueForPathTime(2*LOGICFRAMES_PER_SECOND);
+		setQueueForPathTime(4*LOGICFRAMES_PER_SECOND);
+
 		setLocomotorGoalNone();
 		return;
 	}
@@ -573,7 +581,11 @@ void AIUpdateInterface::requestApproachPath( Coord3D *destination )
 	if (m_pathTimestamp > TheGameLogic->getFrame()-3) {
 		/* Requesting path very quickly.  Can cause a spin. */
 		//DEBUG_LOG(("%d Pathfind - repathing in less than 3 frames.  Waiting 2 second",TheGameLogic->getFrame()));
-		setQueueForPathTime(2*LOGICFRAMES_PER_SECOND);
+		
+		//MODDD - wait for 4 seconds instead
+		//setQueueForPathTime(2*LOGICFRAMES_PER_SECOND);
+		setQueueForPathTime(4*LOGICFRAMES_PER_SECOND);
+
 		return;
 	}
 	TheAI->pathfinder()->queueForPath(getObject()->getID());
@@ -597,7 +609,11 @@ void AIUpdateInterface::requestSafePath( ObjectID repulsor )
 	if (m_pathTimestamp > TheGameLogic->getFrame()-3) {
 		/* Requesting path very quickly.  Can cause a spin. */
 		//DEBUG_LOG(("%d Pathfind - repathing in less than 3 frames.  Waiting 2 second",TheGameLogic->getFrame()));
-		setQueueForPathTime(2*LOGICFRAMES_PER_SECOND);
+
+		//MODDD - wait for 4 seconds instead
+		//setQueueForPathTime(2*LOGICFRAMES_PER_SECOND);
+		setQueueForPathTime(4*LOGICFRAMES_PER_SECOND);
+
 		return;
 	}
 	TheAI->pathfinder()->queueForPath(getObject()->getID());
@@ -1060,7 +1076,9 @@ UpdateSleepTime AIUpdateInterface::update()
 	// if it changes the code will always flow thru here anyway. (srj)
 	if (m_movementComplete)
 	{
-		setQueueForPathTime(0);
+		//MODDD - wait for 1 second instead
+		//setQueueForPathTime(0);
+		setQueueForPathTime(LOGICFRAMES_PER_SECOND);
 
 		// destroy path
 		destroyPath();
@@ -1093,7 +1111,10 @@ UpdateSleepTime AIUpdateInterface::update()
 		if (now >= m_queueForPathFrame)
 		{
 			TheAI->pathfinder()->queueForPath(getObject()->getID());
-			setQueueForPathTime(0);
+
+			//MODDD - wait for 1 second instead
+			//setQueueForPathTime(0);
+			setQueueForPathTime(LOGICFRAMES_PER_SECOND);
 		}
 		else
 		{
@@ -1803,7 +1824,10 @@ Bool AIUpdateInterface::computePath( PathfindServicesInterface *pathServices, Co
 			destroyPath();
 			// Stop and wait one second.
 
-			setQueueForPathTime(LOGICFRAMES_PER_SECOND);
+			//MODDD - wait for 3 seconds instead
+			//setQueueForPathTime(LOGICFRAMES_PER_SECOND);
+			setQueueForPathTime(3*LOGICFRAMES_PER_SECOND);
+
 			Coord3D goalPos;
 			Object *obj = getObject();
 			goalPos = *obj->getPosition();
