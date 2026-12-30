@@ -510,7 +510,8 @@ void AIUpdateInterface::requestPath( Coord3D *destination, Bool isFinalGoal )
 		return;
 	}
 	m_waitingForPath = TRUE;
-	if (m_pathTimestamp > TheGameLogic->getFrame()-3) {
+	//MODDD - condition moved to 'pathTimeStampTooSoonCheck1'
+	if (pathTimeStampTooSoonCheck1()) {
 		/* Requesting path very quickly.  Can cause a spin. */
 		//DEBUG_LOG(("%d Pathfind - repathing in less than 3 frames.  Waiting 1 second",
 			//TheGameLogic->getFrame()));
@@ -550,7 +551,8 @@ void AIUpdateInterface::requestAttackPath( ObjectID victimID, const Coord3D* vic
 	m_isApproachPath = FALSE;
 	m_isSafePath = FALSE;
 	m_waitingForPath = TRUE;
-	if (m_pathTimestamp > TheGameLogic->getFrame()-3) {
+	//MODDD - condition moved to 'pathTimeStampTooSoonCheck1'
+	if (pathTimeStampTooSoonCheck1()) {
 		/* Requesting path very quickly.  Can cause a spin. */
 		//DEBUG_LOG(("%d Pathfind - repathing in less than 3 frames.  Waiting 2 second",TheGameLogic->getFrame()));
 
@@ -578,7 +580,8 @@ void AIUpdateInterface::requestApproachPath( Coord3D *destination )
 	m_isApproachPath = TRUE;
 	m_isSafePath = FALSE;
 	m_waitingForPath = TRUE;
-	if (m_pathTimestamp > TheGameLogic->getFrame()-3) {
+	//MODDD - condition moved to 'pathTimeStampTooSoonCheck1'
+	if (pathTimeStampTooSoonCheck1()) {
 		/* Requesting path very quickly.  Can cause a spin. */
 		//DEBUG_LOG(("%d Pathfind - repathing in less than 3 frames.  Waiting 2 second",TheGameLogic->getFrame()));
 		
@@ -606,7 +609,8 @@ void AIUpdateInterface::requestSafePath( ObjectID repulsor )
 	m_isApproachPath = FALSE;
 	m_isSafePath = TRUE;
 	m_waitingForPath = TRUE;
-	if (m_pathTimestamp > TheGameLogic->getFrame()-3) {
+	//MODDD - condition moved to 'pathTimeStampTooSoonCheck1'
+	if (pathTimeStampTooSoonCheck1()) {
 		/* Requesting path very quickly.  Can cause a spin. */
 		//DEBUG_LOG(("%d Pathfind - repathing in less than 3 frames.  Waiting 2 second",TheGameLogic->getFrame()));
 
@@ -1076,9 +1080,7 @@ UpdateSleepTime AIUpdateInterface::update()
 	// if it changes the code will always flow thru here anyway. (srj)
 	if (m_movementComplete)
 	{
-		//MODDD - wait for 1 second instead
-		//setQueueForPathTime(0);
-		setQueueForPathTime(LOGICFRAMES_PER_SECOND);
+		setQueueForPathTime(0);
 
 		// destroy path
 		destroyPath();
@@ -1111,10 +1113,7 @@ UpdateSleepTime AIUpdateInterface::update()
 		if (now >= m_queueForPathFrame)
 		{
 			TheAI->pathfinder()->queueForPath(getObject()->getID());
-
-			//MODDD - wait for 1 second instead
-			//setQueueForPathTime(0);
-			setQueueForPathTime(LOGICFRAMES_PER_SECOND);
+			setQueueForPathTime(0);
 		}
 		else
 		{
@@ -1860,7 +1859,8 @@ Bool AIUpdateInterface::computeAttackPath( PathfindServicesInterface *pathServic
 {
 	//CRCDEBUG_LOG(("AIUpdateInterface::computeAttackPath() for object %d", getObject()->getID()));
 	// See if it has been too soon.
-	if (m_pathTimestamp >= TheGameLogic->getFrame()-2)
+	//MODDD - condition moved to 'pathTimeStampTooSoonCheck2'
+	if (pathTimeStampTooSoonCheck2())
 	{
 		// jba intense debug
 		//CRCDEBUG_LOG(("Info - RePathing very quickly %d, %d.", m_pathTimestamp, TheGameLogic->getFrame()));
@@ -1871,8 +1871,11 @@ Bool AIUpdateInterface::computeAttackPath( PathfindServicesInterface *pathServic
 			m_blockedFrames = 0;
 			m_isBlocked = FALSE;
 			m_isBlockedAndStuck = FALSE;
-			return TRUE;
+			//MODDD - TESTING. Let this return simply when the check above said pathing occurred too soon, alone.
+			//return TRUE;
 		}
+		//MODDD - TESTING. Moved to here from just above.
+		return TRUE;
 	}
 	Bool landBound = FALSE;
 	// Note - if a truck happens to pop into the air and gets a move to command, it still
@@ -5714,3 +5717,23 @@ void AIUpdateInterface::assignPath(Path* path)
 {
 	m_pathHandle.setPath(path);
 }
+
+//MODDD - condensed conditions from a few places into these to make changing them convenient for testing
+Bool AIUpdateInterface::pathTimeStampTooSoonCheck1()
+{
+	// Remember, passing indicates this request for pathfinding (presumably) occurred too soon so the caller can adjust accordingly.
+	// Failing means pathing can resume as normal.
+	// Increasing the number subtracted requires more time to pass to allow pathing.
+	//MODDD
+	//return m_pathTimestamp > TheGameLogic->getFrame()-3;
+	return m_pathTimestamp > TheGameLogic->getFrame()-15;
+}
+
+Bool AIUpdateInterface::pathTimeStampTooSoonCheck2()
+{
+	//MODDD
+	//return m_pathTimestamp >= TheGameLogic->getFrame()-2;
+	return m_pathTimestamp >= TheGameLogic->getFrame()-12;
+}
+
+

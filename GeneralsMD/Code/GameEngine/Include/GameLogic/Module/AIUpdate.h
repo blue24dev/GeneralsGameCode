@@ -716,6 +716,9 @@ public:
 protected:
 	//MODDD - new, for internal use only as a convenience feature
 	void assignPath(Path* path);
+	//MODDD - new
+	Bool pathTimeStampTooSoonCheck1();
+	Bool pathTimeStampTooSoonCheck2();
 
 private:
 	// this should only be called by load/save, or by chooseLocomotorSet.
