@@ -1005,8 +1005,8 @@ void automaticThingTemplateChanges(ThingTemplate* _this)
 			if (_this->m_visionRange > 0)
 			{
 				// Mod: CNC Redux - not as much
-				//_this->m_visionRange *= 1.5f;
-				_this->m_visionRange *= 1.25f;
+				_this->m_visionRange *= 1.5f;
+				//_this->m_visionRange *= 1.25f;
 			}
 		}
 		else
@@ -1038,8 +1038,8 @@ void automaticThingTemplateChanges(ThingTemplate* _this)
 	}
 
 	// EXTRA SLOW-DOWN FOR EVERYTHING
-	_this->m_buildTime *= 1.30f;
-	//_this->m_buildTime *= 1.80f;
+	//_this->m_buildTime *= 1.30f;
+	_this->m_buildTime *= 1.80f;
 
 	// Extra shroud-clearing range boost for everything
 	if (_this->m_shroudClearingRange > 0)
@@ -1948,6 +1948,7 @@ void automaticGlobalDataWeaponBonusChanges()
 void addCustomWeaponBonuses(const Weapon* _this, const Object* source, WeaponBonus& bonus)
 {
 	// Mod: CNC REDUX - no special boost for base defenses, mainly
+	/*
 	if (source->isKindOf(KINDOF_FS_BASE_DEFENSE))
 	{
 		// boost the range of base defense weapons
@@ -1968,9 +1969,9 @@ void addCustomWeaponBonuses(const Weapon* _this, const Object* source, WeaponBon
 		Real current = bonus.getField(WeaponBonus::RANGE);
 		bonus.setField(WeaponBonus::RANGE, current + 0.15f);
 	}
+	*/
 
 	// Mod: Other
-	/*
 #if RTS_ZEROHOUR
 	if (source->getTemplate()->isMaxSimultaneousDeterminedBySuperweaponRestriction() || source->getTemplate()->getMaxSimultaneousOfType() == 1)
 	{
@@ -2000,7 +2001,6 @@ void addCustomWeaponBonuses(const Weapon* _this, const Object* source, WeaponBon
 		Real current = bonus.getField(WeaponBonus::RANGE);
 		bonus.setField(WeaponBonus::RANGE, current + 0.15f);
 	}
-	*/
 }
 
 Real getHealthMulti(const ThingTemplate* _this)
@@ -2011,19 +2011,22 @@ Real getHealthMulti(const ThingTemplate* _this)
 		if (_this->isKindOf(KINDOF_FS_SUPERWEAPON))
 		{
 			// superweapons tend to have plenty of health - little boost
-			return 1.15f;
+			return 1.25f;
 		}
 		else
 #endif
 		if(_this->isKindOf(KINDOF_FS_BASE_DEFENSE))
 		{
 			// get more health
-			return 1.5f;
+			return 1.60f;
 		}
 		else
 		{
 			// buildings otherwise
-			return 1.90f;
+			// Contra: use 1.9 instead
+			//return 1.90f;
+			// Other:
+			return 2.40f;
 		}
 	}
 	else
@@ -2044,12 +2047,12 @@ Real getHealthMulti(const ThingTemplate* _this)
 			{
 				if (_this->isKindOf(KINDOF_DOZER))
 				{
-					return 1.50f;
+					return 2.00f;
 				}
 				else if (_this->isKindOf(KINDOF_HARVESTER))
 				{
 					// Be careful with this one, includes combat chinooks in retail generals
-					return 1.30f;
+					return 1.60f;
 				}
 				else
 				{
@@ -2062,12 +2065,12 @@ Real getHealthMulti(const ThingTemplate* _this)
 					if (_this->isAnyKindOf(tempMask))
 					{
 						// a non-structure unit (not some weird system/inner-detail thing): have a little more health anyway
-						return 1.30f;
+						return 1.50f;
 					}
 					else if (_this->isKindOf(KINDOF_INFANTRY))
 					{
 						// infantry get a better bonus
-						return 1.40f;
+						return 1.75f;
 					}
 				}
 			}
